@@ -2,7 +2,7 @@
 
 Status: draft v2, 2026-10-04 (owner decisions of 2026-10-04 applied; M2 order, scope and results updated 2026-10-05; M3 results 2026-10-10, M3 session 2 results 2026-10-11). Requirements: `requirements.md`. Design: `architecture.md`. Spike questions and evidence: `research-notes.md` (§5).
 
-**Who tests what.** The owner can test on **macOS only** (arm64, macOS 26.5.1; CK3 1.20.0.4 installed locally, updated by Steam on 2026-10-06; M0 to M2 ran on 1.20.0.3). Legend:
+**Who tests what.** The owner can test on **macOS only** (arm64, macOS 27.2.1 and CK3 1.21.2 as of 2026-12-20; M0 to M2 ran on macOS 26.5.1 with CK3 1.20.0.3, M3 with 1.20.0.4). Legend:
 - **[CI]** verified automatically on Windows + macOS + Linux.
 - **[OWNER-MAC]** needs the owner, in game or on the Mac.
 - **[TESTER]** needs a community tester (Windows, Linux, Proton, Intel Mac). The owner cannot verify these; they never block a milestone, but each is tracked as unverified until a tester reports (tester-report issue form, RS-TPL).

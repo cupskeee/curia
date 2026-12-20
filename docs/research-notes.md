@@ -300,6 +300,10 @@ Run while building the overlay (M4 build order item 8) and in its review, withou
 
 ---
 
+### 2.18 CK3 1.21.2 and macOS 27.2.1 desk check (the maintainer's Mac, 2026-12-20; no game running)
+- **Mod script.** The triggers, effects, scope links and value names the export uses are all present in the 1.21.2 binary, and their built-in descriptions are unchanged from the 1.20 `script_docs` dump. The data functions in the localization lines, the widget's GUI names, `on_game_start_after_lobby` and the six faction types the export names are present too. ck3-tiger 1.19.0 (still the newest release) reports 0 findings, with its banner that the game is newer. **Not shown by this:** that the export runs on 1.21.2, what its values are, or that the buttons are still clear of the HUD. That is the first check of M4 Sitting A (`docs/spikes/m4-session-sheet.md`).
+- **Build.** With Xcode 26.2 selected and the Command Line Tools at 27.2, linking fails ("unknown architecture arm64e.x1"): the compiler takes the newer Command Line Tools SDK, which the Xcode 26.2 linker cannot read. `export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"` selects the SDK of the active Xcode, and the build and the tests that open no window then pass. The overlay has not been tried on macOS 27.
+
 ## 3. Assumptions (not confirmed by a reliable source)
 
 | ID | Assumption | How it gets checked |
