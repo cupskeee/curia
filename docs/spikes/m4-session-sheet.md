@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # M4 game sittings (owner, macOS, in the game): Sitting A about 1 hour, Sitting B about 15 minutes, S4 during normal play; about $2
 
-**Build from commit `7b14f90`** (the merged `main`: the `dev` to `main` merge #44 of 2026-10-19, full CI green on Windows, macOS and Linux).
+**Build from commit `a2aece6`** (the merged `main`: the `dev` to `main` merge #50 of 2026-12-20, full CI green on Windows, macOS and Linux).
 
 Purpose: the first time Curia runs over the real game. You click Advisor in Crusader Kings III, the
 overlay opens, you ask your advisor and the answer streams in. Sitting A checks this with CK3 in
@@ -50,7 +50,7 @@ Terminal window you start Curia from (and, for the optional section 8, in one se
    `ctest` for this sitting (nothing needs it, and the window tests stay off unless you switch them
    on, D25). The `SDKROOT` line makes the build use the SDK of the selected Xcode; without it the
    build fails when the Command Line Tools are newer than Xcode (`research-notes.md` §2.18).
-3. **The mod, version 0.2.1.** Quit CK3 and the Paradox Launcher completely, then:
+3. **The mod, version 0.2.2.** Quit CK3 and the Paradox Launcher completely, then:
 
    ```sh
    tools/m3/install_mod.sh --dry-run
@@ -58,7 +58,7 @@ Terminal window you start Curia from (and, for the optional section 8, in one se
    grep '^version' "$HOME/Documents/Paradox Interactive/Crusader Kings III/mod/curia/descriptor.mod"
    ```
 
-   The last line shows `version="0.2.1"`. The installer refuses while CK3 runs (exit 2). In the
+   The last line shows `version="0.2.2"`. The installer refuses while CK3 runs (exit 2). In the
    launcher the playset with Curia stays active and enabled, as in M3. Start the game only with the
    plain **Play** button, never the debug launch button.
 4. **A spending limit.** In the service's console set a spend limit of **$5** for the key you use
@@ -413,7 +413,7 @@ Criteria 2 and 5 are checked by CI; criterion 9 was the quality sitting (done).
 | Date | |
 | macOS version | |
 | CK3 version | |
-| Mod version installed | 0.2.1 (from step 0.3) |
+| Mod version installed | 0.2.2 (from step 0.3) |
 | Build commit | |
 | Displays (how many, which one is CK3's) | |
 | Displays have separate Spaces | |
