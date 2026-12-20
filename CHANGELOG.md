@@ -88,6 +88,8 @@ at `0.y.z` and anything may change between minor versions.
 
 ### Changed
 
+- The mod declares support for Crusader Kings III 1.21 (`supported_version` `1.21.*`). Its script names
+  were checked against the installed 1.21.2 files; it has not run in that version yet.
 - The advisor asks for effort low and sends no thinking setting unless told otherwise (D22, from the
   owner's second quality check: the first word after about 1 s instead of about 6 s, about 60% fewer
   output tokens, rated as good as the default, average 4.4 against 4.6). `--effort default` sends no

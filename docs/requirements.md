@@ -58,7 +58,7 @@ Inspired by the mod "Voices of the Court" (VOTC). Curia is **not** a fork and co
 - **FR-MOD-6** v1 export content, small first, then expanded in M6a: gold/income, heir and succession, top vassals with opinions, factions, wars, claims. Only what the player could see in the UI (D15).
 - **FR-MOD-7** The mod must not write to `error.log` in normal operation (shared log budget; C3); in particular, never set a variable that script never reads (the engine reports it at load, seen in M0). Validate locally with ck3-tiger (D6); expect false positives while ck3-tiger's latest release targets 1.19 and the game is 1.20 (C17).
 - **FR-MOD-8** The mod uses no console commands and no run files (read-only; keeps achievement/Ironman compatibility possible).
-- **FR-MOD-9** `supported_version` tracks the current patch (1.20.* today); see risk R3.
+- **FR-MOD-9** `supported_version` tracks the current patch (1.21.* today); see risk R3.
 
 ### 4.2 Companion app: game bridge
 - **FR-BRG-1** Locate the CK3 user folder: Windows/macOS `Documents/Paradox Interactive/Crusader Kings III/` (observed on the owner's Mac, research-notes §2.1); Linux native and Proton paths probed (section 7); user override in settings. The log is `logs/debug.log`.

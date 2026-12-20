@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # M4 game sittings (owner, macOS, in the game): Sitting A about 1 hour, Sitting B about 15 minutes, S4 during normal play; about $2
 
-**Build from commit `<commit: filled in after the dev to main merge>`** (the merged `main`).
+**Build from commit `7b14f90`** (the merged `main`: the `dev` to `main` merge #44 of 2026-10-19, full CI green on Windows, macOS and Linux).
 
 Purpose: the first time Curia runs over the real game. You click Advisor in Crusader Kings III, the
 overlay opens, you ask your advisor and the answer streams in. Sitting A checks this with CK3 in
@@ -39,7 +39,8 @@ Terminal window you start Curia from (and, for the optional section 8, in one se
    git pull --ff-only
    git log -1 --format=%h
    export VCPKG_ROOT=~/vcpkg
-   cmake --preset macos-arm64
+   export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+   cmake --preset macos-arm64 --fresh
    cmake --build --preset macos-arm64 --target curia_app
    ls -d build/macos-arm64/app/Curia.app
    ```
@@ -47,7 +48,8 @@ Terminal window you start Curia from (and, for the optional section 8, in one se
    The `git log` line must print the commit at the top of this sheet (its first characters); if
    not, stop and tell the maintainer. The last line must print the path of `Curia.app`. Do not run
    `ctest` for this sitting (nothing needs it, and the window tests stay off unless you switch them
-   on, D25).
+   on, D25). The `SDKROOT` line makes the build use the SDK of the selected Xcode; without it the
+   build fails when the Command Line Tools are newer than Xcode (`research-notes.md` §2.18).
 3. **The mod, version 0.2.1.** Quit CK3 and the Paradox Launcher completely, then:
 
    ```sh
@@ -179,6 +181,22 @@ probes** button in this sheet.
 - The overlay appears **on CK3's display**, at the right edge of the game, and **CK3 stays in
   Fullscreen** (no switch of Spaces, no flicker to the desktop).
 - The top of the overlay says what it can see and the date ("What I can see is from ...").
+
+**First check, before you go on (2 minutes, no question, no cost).** The mod was written for CK3
+1.20 and has only been checked against the files of 1.21, not run in it. After the click in A2:
+- The **Advisor** button is visible and no part of the game's own interface covers it or is covered
+  by it.
+- In Terminal, these print a number **above 0**, then **0**, then **0**:
+
+  ```sh
+  grep -c ' frame_complete ' "$OUT/applog/curia.log"
+  grep -cE ' (frame_damaged|frame_unsupported) ' "$OUT/applog/curia.log"
+  grep -c 'curia_' "$HOME/Documents/Paradox Interactive/Crusader Kings III/logs/error.log"
+  ```
+
+If the button is missing or covered, the overlay did not open, or a number differs: **stop here**,
+write down what you saw and the three numbers, and tell the maintainer. The rest of the sitting
+would not test anything.
 
 **A3. The pause reminder.** Above the input box: "**Pause the game (Space)** before you click
 Advisor: it keeps running while you type." Does it read right, in the order you do things (pause

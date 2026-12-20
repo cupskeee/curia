@@ -24,7 +24,7 @@ the position the M2 stub proved clear of the HUD; the second is to its right. Bo
 
 ## Files
 ```
-descriptor.mod                                     name, version 0.2.1, tags Utilities, supported_version 1.20.* (no BOM)
+descriptor.mod                                     name, version 0.2.1, tags Utilities, supported_version 1.21.* (no BOM)
 .metadata/metadata.json                            launcher metadata, same name/version/supported version, id "curia"
 gui/curia_widget.gui                               the widget with the two buttons
 gui/scripted_widgets/curia_widgets.txt             registers the widget (no vanilla GUI file overridden)
