@@ -88,6 +88,9 @@ at `0.y.z` and anything may change between minor versions.
 
 ### Changed
 
+- The mod (0.2.2) reads the monthly income live, so the advisor sees the figure of the top bar. The
+  script values used before could be far behind it (26.9 against +40.7 in the first days of a new
+  game). The record format is unchanged.
 - The mod declares support for Crusader Kings III 1.21 (`supported_version` `1.21.*`). Its script names
   were checked against the installed 1.21.2 files; it has not run in that version yet.
 - The advisor asks for effort low and sends no thinking setting unless told otherwise (D22, from the

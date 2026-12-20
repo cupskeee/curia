@@ -64,6 +64,8 @@ curia_probe_ruler = {
 	change_global_variable = { name = curia_export_lines add = 1 }
 	debug_log = curia_probe_ruler_net_tenths
 	change_global_variable = { name = curia_export_lines add = 1 }
+	debug_log = curia_probe_ruler_balance_live
+	change_global_variable = { name = curia_export_lines add = 1 }
 	debug_log = curia_probe_ruler_strength
 	change_global_variable = { name = curia_export_lines add = 1 }
 	debug_log = curia_probe_ruler_realm_size

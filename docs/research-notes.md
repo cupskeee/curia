@@ -304,6 +304,29 @@ Run while building the overlay (M4 build order item 8) and in its review, withou
 - **Mod script.** The triggers, effects, scope links and value names the export uses are all present in the 1.21.2 binary, and their built-in descriptions are unchanged from the 1.20 `script_docs` dump. The data functions in the localization lines, the widget's GUI names, `on_game_start_after_lobby` and the six faction types the export names are present too. ck3-tiger 1.19.0 (still the newest release) reports 0 findings, with its banner that the game is newer. **Not shown by this:** that the export runs on 1.21.2, what its values are, or that the buttons are still clear of the HUD. That is the first check of M4 Sitting A (`docs/spikes/m4-session-sheet.md`).
 - **Build.** With Xcode 26.2 selected and the Command Line Tools at 27.2, linking fails ("unknown architecture arm64e.x1"): the compiler takes the newer Command Line Tools SDK, which the Xcode 26.2 linker cannot read. `export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"` selects the SDK of the active Xcode, and the build and the tests that open no window then pass. The overlay has not been tried on macOS 27.
 
+### 2.19 Income: the script values lag, the live balance does not (the maintainer's Mac, macOS 27.2.1, CK3 1.21.2, 2026-12-20)
+- **The monthly-tick hypothesis (S3) does not hold.** With mod 0.2.1 (`monthly_character_income` minus `monthly_character_expenses`), against the top bar's tooltip (income minus expenses), in a game started on 1 October 1178:
+
+  | Game date | Top bar | Mod 0.2.1 |
+  |---|---|---|
+  | 2 October | 40.7 | 26.9 |
+  | 26 October | 40.8 | 40.8 |
+  | 29 October | 39.5 | 41.2 |
+  | 1 November | 39.6 | 39.7 |
+
+  The script figure changed twice inside October, and the gold was paid between the 26th and the 29th, not on the 1st. When the engine refreshes the script values is not known. The ±0.2 of the M3 re-check was a small case of the same lag or something else; that is open.
+- **The live figure.** `Character.GetBalance` is what the game's ledger prints. Mod 0.2.2 exports `[Multiply_CFixedPoint( THIS.GetCharacter.GetBalance, '(CFixedPoint)10' )|0]`. In a new 1066 game:
+
+  | Game date | Top bar | `FIN` 0.2.2 (tenths) | Script values (tenths) |
+  |---|---|---|---|
+  | 15 September | 11.1 | 111 | 72 |
+  | 17 September | 11.1 | 111 | 72 |
+  | 18 October | 10.9 | 109 | 110 |
+  | 23 October | 10.9 | 109 | 110 |
+
+  (On 15 and 17 September the tooltip's rounded totals are 12.9 and 1.7, which differ by 11.2; the top bar printed +11.1.) The balance times 1,000 printed `11151`, so `|0` puts no separator into a five-digit number. The app's own reader accepted all five frames, and `error.log` had no `curia_` entry. **Not seen:** a negative live balance.
+- `monthly_character_balance` (probe `ruler_balance_tenths`) printed the same 72 as the subtraction on 15 September: it lags too.
+
 ## 3. Assumptions (not confirmed by a reliable source)
 
 | ID | Assumption | How it gets checked |

@@ -22,7 +22,7 @@ def i(name):
 
 BEGIN = "CURIA1|%s|BEGIN|%s|{version}|%s|%s|%s|%s|%s" % (
     SNAP, i("curia_mode_value"), i("curia_date_year"), i("curia_date_month"), i("curia_date_day"), ID, NAME)
-FIN = "CURIA1|%s|FIN|[THIS.GetCharacter.GetGold|0]|[THIS.ScriptValue('curia_income_tenths')|0]" % SNAP
+FIN = "CURIA1|%s|FIN|[THIS.GetCharacter.GetGold|0]|%s" % (SNAP, lint_mod.BALANCE_TENTHS)
 
 DESCRIPTOR = 'version="{version}"\ntags={{\n\t"Utilities"\n}}\nname="Curia"\nsupported_version="1.20.*"\n'
 ON_ACTION = (
@@ -51,7 +51,6 @@ VALUES = "".join(
         ("curia_date_year", "current_year"),
         ("curia_date_month", "current_month"),
         ("curia_date_day", "current_day"),
-        ("curia_income_tenths", "monthly_character_income"),
     ]
 )
 
@@ -235,12 +234,17 @@ class Grammar(LintCase):
     def test_unproven_integer_form(self):
         self.assertProblem(self.grammar(self.with_fin(FIN.replace("GetGold|0", "GetGold|2"))), "proven integer expression")
 
+    def test_income_must_be_the_live_balance(self):
+        # The script values can lag behind the top bar by a lot (research-notes 2.19).
+        old = "[THIS.ScriptValue('curia_mode_value')|0]"
+        self.assertProblem(self.grammar(self.with_fin(FIN.replace(lint_mod.BALANCE_TENTHS, old))), "must read")
+
     def test_unproven_text_form(self):
         mod = self.mod_with({LOC_FILE: ("|" + NAME, "|[THIS.GetCharacter.GetFullName]")})
         self.assertProblem(self.grammar(mod), "proven text expression")
 
     def test_undefined_script_value(self):
-        self.assertProblem(self.grammar(self.with_fin(FIN.replace("curia_income_tenths", "curia_income_nope"))),
+        self.assertProblem(self.grammar(self.with_fin(FIN.replace(lint_mod.BALANCE_TENTHS, "[THIS.ScriptValue('curia_income_nope')|0]"))),
                            "curia_income_nope", "does not define")
 
     def test_enum_is_case_sensitive(self):

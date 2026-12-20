@@ -63,7 +63,9 @@ curia_date_day = {
 }
 
 # ---- money ----
-# The ruler's net monthly balance (income minus expenses, the figure the top bar shows) in tenths of a gold piece
+# Only for the probe ruler_net_tenths since 0.2.2: these script values can lag far behind the top bar (26.9 against +40.7
+# in the first days of a new game, research-notes 2.19), so FIN reads the live [THIS.GetCharacter.GetBalance] instead.
+# The ruler's net monthly balance (income minus expenses) in tenths of a gold piece
 # (+7.8 prints as 78), rounded once at the end. Owner decisions W7 and the pre-freeze result of 2026-10-11: the first
 # form, monthly_character_income alone, is the income before expenses (9.2 against a top bar of +7.8). The format's
 # FIN field keeps the name income. The subtraction is the game's own monthly_character_income_minus_expenses
