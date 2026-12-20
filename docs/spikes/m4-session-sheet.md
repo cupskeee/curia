@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # M4 game sittings (owner, macOS, in the game): Sitting A about 1 hour, Sitting B about 15 minutes, S4 during normal play; about $2
 
-**Build from commit `a2aece6`** (the merged `main`: the `dev` to `main` merge #50 of 2026-12-20, full CI green on Windows, macOS and Linux).
+**Build from commit `a8ff176`** (the merged `main`: the `dev` to `main` merge #53 of 2026-12-20, full CI green on Windows, macOS and Linux).
 
 Purpose: the first time Curia runs over the real game. You click Advisor in Crusader Kings III, the
 overlay opens, you ask your advisor and the answer streams in. Sitting A checks this with CK3 in
