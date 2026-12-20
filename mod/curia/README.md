@@ -1,7 +1,7 @@
-# Curia mod (mod id `curia`), version 0.2.1
+# Curia mod (mod id `curia`), version 0.2.2
 
 The CK3 side of Curia: two HUD buttons that write a read-only snapshot of the player's realm to CK3's `debug.log`
-as `CURIA1|...` records, for the Curia app to read. **Not released and not published.** Version 0.2.1 writes the format
+as `CURIA1|...` records, for the Curia app to read. **Not released and not published.** Version 0.2.2 writes the format
 approved at the wire-format checkpoint of 2026-10-11 (`docs/wire-format.md`, the single source of truth for the records);
 the format was **frozen** on 2026-10-11 after the maintainer's pre-freeze in-game check (`docs/wire-format.md` section 9, results in
 `docs/spikes/m3-prefreeze-results.md`); section 8 of that file says which forms ran and which did not. The 0.1.0 spike layout is gone and is not
@@ -9,7 +9,7 @@ readable by the new format; the mod and the app change together.
 
 It overrides no vanilla file (every file name carries the `curia_` prefix, no `replace_path`) and needs no console and no
 `-debug_mode`. It is written to leave `error.log` untouched in normal use (the checks that ran in M3 are about 0.1.0; 0.2.0 ran in the pre-freeze
-check of 2026-10-11 with no `error.log` entry; 0.2.1 only changes the income figure and adds probes, and has had the structural lint, its own format lint and ck3-tiger, no game run). Curia keeps these counters as global variables
+check of 2026-10-11 with no `error.log` entry; 0.2.1 only changes the income figure and adds probes, and has had the structural lint, its own format lint and ck3-tiger; 0.2.2 reads the income live and ran in CK3 1.21.2 on 2026-12-20 with no `curia_` entry in `error.log`). Curia keeps these counters as global variables
 in the save: `curia_snap_id`, `curia_export_lines`, `curia_rank`, `curia_war_index`, `curia_claim_index`,
 `curia_faction_index`, `curia_vassals_listed`, `curia_wars_total`, `curia_claims_listed`, `curia_factions_listed` and
 `curia_probe_mode`; in probe mode it also sets four claim-flag variables (`curia_claim_f_es`, `curia_claim_f_ew`,
@@ -24,7 +24,7 @@ the position the M2 stub proved clear of the HUD; the second is to its right. Bo
 
 ## Files
 ```
-descriptor.mod                                     name, version 0.2.1, tags Utilities, supported_version 1.21.* (no BOM)
+descriptor.mod                                     name, version 0.2.2, tags Utilities, supported_version 1.21.* (no BOM)
 .metadata/metadata.json                            launcher metadata, same name/version/supported version, id "curia"
 gui/curia_widget.gui                               the widget with the two buttons
 gui/scripted_widgets/curia_widgets.txt             registers the widget (no vanilla GUI file overridden)
@@ -32,7 +32,7 @@ common/scripted_guis/curia_scripted_guis.txt       curia_run_advisor, curia_run_
 common/scripted_effects/curia_export.txt           the export, one effect per section, counting passes before the headers
 common/scripted_effects/curia_probes.txt           the probe section: one effect per group, plus the helper curia_probe_faction_fields
 common/script_values/curia_values.txt              caps, frame counters, the values the export prints, probe-only values
-common/on_action/curia_on_actions.txt              the game-start record CURIA1|0|LOAD|0.2.1
+common/on_action/curia_on_actions.txt              the game-start record CURIA1|0|LOAD|0.2.2
 localization/english/curia_l_english.yml           button texts and every record form (UTF-8 BOM, l_english:)
 ```
 Script and localization files carry a UTF-8 BOM and tabs, like the game's own; `python3 tools/ci/lint_mod.py` checks that and the format invariants below.
@@ -114,7 +114,7 @@ New in 0.2.0 (the list of `docs/wire-format.md` section 8 is the authority; the 
 - the date as the script values `current_year`, `current_month` and `current_day` (`current_year` is used as a value in the game's own
   files; month and day appear there only as comparisons, but ck3-tiger accepts them in a script value; the data functions
   `[GetCurrentDate.GetYear]`, `GetMonthOfYear` and `GetDayOfMonth` exist as the fallback);
-- income in tenths: since 0.2.1 the net monthly balance, the script value `monthly_character_income` minus `monthly_character_expenses`, multiplied by 10 and rounded once (0.2.0 used the income before expenses, which the pre-freeze check showed to be 9.2 against a top bar of +7.8);
+- income in tenths: since 0.2.2 the live figure of the top bar, `[Multiply_CFixedPoint( THIS.GetCharacter.GetBalance, '(CFixedPoint)10' )|0]` (`docs/research-notes.md` §2.19); in 0.2.1 the net monthly balance, the script value `monthly_character_income` minus `monthly_character_expenses`, multiplied by 10 and rounded once (0.2.0 used the income before expenses, which the pre-freeze check showed to be 9.2 against a top bar of +7.8);
 - `ordered_claim` with `explicit = yes` and a `limit` on `has_strong_claim_on` / `has_weak_claim_on` through a saved temporary scope;
 - `ordered_targeting_faction` with `max`, `check_range_bounds = no` and `order_by = faction_power`;
 - `special_character` and `special_title` with `has_special_character` / `has_special_title` and `exists`, inside a guard on
@@ -141,7 +141,8 @@ ruler's claim, a nonzero discontent, and faction types other than independence, 
 | `ruler_id`, `heir_id`, `vassal_id` | `[THIS.GetCharacter.GetID]` |
 | `ruler_first_name`, `heir_first_name`, `vassal_first_name` | `[THIS.GetCharacter.GetFirstNameNoTooltip]` (names without titles) |
 | `ruler_income_monthly`, `ruler_income_yearly` | script values over `monthly_character_income`, `yearly_character_income` |
-| `ruler_income_gross_tenths`, `ruler_expenses_tenths`, `ruler_net_tenths` | income before expenses, expenses and the exported net figure, each in tenths and rounded (0.2.1, for the income re-check) |
+| `ruler_income_gross_tenths`, `ruler_expenses_tenths`, `ruler_net_tenths` | income before expenses, expenses and the net figure from the script values (what `FIN` carried in 0.2.1), each in tenths and rounded |
+| `ruler_balance_live` | the live balance with one decimal, `[THIS.GetCharacter.GetBalance|1]`, to compare with the script values |
 | `ruler_balance_tenths` | the game's own `monthly_character_balance` over 10, rounded: **a candidate**: the game's files use the name once, inside a scale block (`liege.monthly_character_balance`), never as the value of a named script value; remove the probe if it raises an `error.log` entry |
 | `ruler_strength`, `vassal_strength` | script value over `current_military_strength` |
 | `ruler_realm_size` | script value over `realm_size` |

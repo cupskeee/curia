@@ -85,6 +85,7 @@ FORMS = [
 # the name of the script value.
 _ID = "[THIS.GetCharacter.GetID]"
 _GOLD = "[THIS.GetCharacter.GetGold|0]"
+BALANCE_TENTHS = "[Multiply_CFixedPoint( THIS.GetCharacter.GetBalance, '(CFixedPoint)10' )|0]"
 EXPECTED_SOURCE = {
     ("BEGIN", 1): "curia_mode_value",
     ("BEGIN", 3): "curia_date_year",
@@ -92,7 +93,7 @@ EXPECTED_SOURCE = {
     ("BEGIN", 5): "curia_date_day",
     ("BEGIN", 6): _ID,
     ("FIN", 1): _GOLD,
-    ("FIN", 2): "curia_income_tenths",
+    ("FIN", 2): BALANCE_TENTHS,
     ("HEIR", 1): _ID,
     ("VASSALS", 1): "curia_vassal_count",
     ("VASSALS", 2): "curia_vassals_listed_value",
@@ -143,6 +144,8 @@ INT_FORMS = [
     re.compile(r"^\[THIS\.ScriptValue\('(curia_[a-z0-9_]+)'\)\|0\]$"),
     re.compile(r"^\[THIS\.GetCharacter\.GetGold\|0\]$"),
     re.compile(r"^\[THIS\.GetCharacter\.GetID\]$"),
+    # The live net monthly balance in tenths (0.2.2): the figure the game's own top bar shows.
+    re.compile(r"^" + re.escape(BALANCE_TENTHS) + r"$"),
 ]
 # Text expressions that printed clean names in the game (no link markup): the last field of a record.
 TEXT_FORMS = {
