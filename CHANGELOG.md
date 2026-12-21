@@ -88,6 +88,7 @@ at `0.y.z` and anything may change between minor versions.
 
 ### Changed
 
+- The Advisor button in the game carries an icon, the crowned C of the app (mod 0.2.3).
 - The mod (0.2.2) reads the monthly income live, so the advisor sees the figure of the top bar. The
   script values used before could be far behind it (26.9 against +40.7 in the first days of a new
   game). The record format is unchanged.

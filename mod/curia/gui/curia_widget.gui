@@ -21,6 +21,16 @@ widget = {
 		text = "curia_button_advisor"
 		tooltip = "curia_button_advisor_tt"
 		onclick = "[GetScriptedGui('curia_run_advisor').Execute( GuiScope.SetRoot( GetPlayer.MakeScope ).End )]"
+
+		# The crowned C of the app; clicks go through it to the button.
+		icon = {
+			name = "curia_advisor_icon"
+			parentanchor = left|vcenter
+			position = { 9 0 }
+			size = { 25 25 }
+			texture = "gfx/interface/icons/curia/curia_advisor.dds"
+			alwaystransparent = yes
+		}
 	}
 
 	button_standard = {

@@ -1,7 +1,7 @@
-# Curia mod (mod id `curia`), version 0.2.2
+# Curia mod (mod id `curia`), version 0.2.3
 
 The CK3 side of Curia: two HUD buttons that write a read-only snapshot of the player's realm to CK3's `debug.log`
-as `CURIA1|...` records, for the Curia app to read. **Not released and not published.** Version 0.2.2 writes the format
+as `CURIA1|...` records, for the Curia app to read. **Not released and not published.** Version 0.2.3 writes the format
 approved at the wire-format checkpoint of 2026-10-11 (`docs/wire-format.md`, the single source of truth for the records);
 the format was **frozen** on 2026-10-11 after the maintainer's pre-freeze in-game check (`docs/wire-format.md` section 9, results in
 `docs/spikes/m3-prefreeze-results.md`); section 8 of that file says which forms ran and which did not. The 0.1.0 spike layout is gone and is not
@@ -24,15 +24,16 @@ the position the M2 stub proved clear of the HUD; the second is to its right. Bo
 
 ## Files
 ```
-descriptor.mod                                     name, version 0.2.2, tags Utilities, supported_version 1.21.* (no BOM)
+descriptor.mod                                     name, version 0.2.3, tags Utilities, supported_version 1.21.* (no BOM)
 .metadata/metadata.json                            launcher metadata, same name/version/supported version, id "curia"
 gui/curia_widget.gui                               the widget with the two buttons
+gfx/interface/icons/curia/curia_advisor.dds         the icon on the Advisor button (64x64, made for Curia)
 gui/scripted_widgets/curia_widgets.txt             registers the widget (no vanilla GUI file overridden)
 common/scripted_guis/curia_scripted_guis.txt       curia_run_advisor, curia_run_probes (scope character)
 common/scripted_effects/curia_export.txt           the export, one effect per section, counting passes before the headers
 common/scripted_effects/curia_probes.txt           the probe section: one effect per group, plus the helper curia_probe_faction_fields
 common/script_values/curia_values.txt              caps, frame counters, the values the export prints, probe-only values
-common/on_action/curia_on_actions.txt              the game-start record CURIA1|0|LOAD|0.2.2
+common/on_action/curia_on_actions.txt              the game-start record CURIA1|0|LOAD|0.2.3
 localization/english/curia_l_english.yml           button texts and every record form (UTF-8 BOM, l_english:)
 ```
 Script and localization files carry a UTF-8 BOM and tabs, like the game's own; `python3 tools/ci/lint_mod.py` checks that and the format invariants below.
