@@ -30,8 +30,21 @@ constexpr int kIconSide = 44;
 // Samples per pixel along each axis (smooth edges).
 constexpr int kSamples = 4;
 
-// A deep red disc with a light rim and a light "C": the disc stands out on a light menu bar, the
-// rim and the letter on a dark one. Drawn here, so there is no image file to ship.
+// The small crown in the opening of the letter, around (0, 0): a band with three points.
+bool inCrown(double dx, double dy) {
+    const double side = std::fabs(dx);
+    if (side > 6.5 || dy > 5.0) {
+        return false;
+    }
+    if (dy >= 2.5) {
+        return side <= 6.0;
+    }
+    return dy >= (side < 3.0 ? -5.5 + 2.0 * side : 9.0 - 2.0 * side);
+}
+
+// A deep red disc with a light rim, a light "C" and a gold crown in it (the app icon, made simple):
+// the disc stands out on a light menu bar, the rim and the letter on a dark one. Drawn here, so
+// there is no image file to ship.
 SDL_Surface* drawIcon() {
     SDL_Surface* icon = SDL_CreateSurface(kIconSide, kIconSide, SDL_PIXELFORMAT_RGBA32);
     if (icon == nullptr || !SDL_LockSurface(icon)) {
@@ -42,11 +55,12 @@ SDL_Surface* drawIcon() {
     }
     const Rgb disc = palette::kAccent;
     const Rgb light = palette::kInk;
+    const Rgb gold = palette::kGold;
     const double centre = kIconSide / 2.0;
     const double discRadius = 19.5;
     const double rimRadius = 21.5;
-    const double letterInner = 7.0;
-    const double letterOuter = 12.5;
+    const double letterInner = 10.5;
+    const double letterOuter = 15.5;
     auto* pixels = static_cast<std::uint8_t*>(icon->pixels);
     for (int y = 0; y < kIconSide; ++y) {
         for (int x = 0; x < kIconSide; ++x) {
@@ -61,9 +75,13 @@ SDL_Surface* drawIcon() {
                     const double d = std::sqrt(dx * dx + dy * dy);
                     const Rgb* colour = nullptr;
                     if (d <= discRadius) {
-                        // The letter: a ring open towards the right (a quarter of a turn).
-                        const bool open = dx > 0 && std::fabs(dy) < dx;
-                        colour = (d >= letterInner && d <= letterOuter && !open) ? &light : &disc;
+                        // The letter: a ring open towards the right.
+                        const bool open = dx > 0 && std::fabs(dy) < 0.8 * dx;
+                        if (d >= letterInner && d <= letterOuter && !open) {
+                            colour = &light;
+                        } else {
+                            colour = inCrown(dx - 1.5, dy) ? &gold : &disc;
+                        }
                     } else if (d <= rimRadius) {
                         colour = &light;
                     }

@@ -47,7 +47,8 @@ at `0.y.z` and anything may change between minor versions.
 - `tools/ci/release_blockers.sh` lists the spike and development parts that must be removed before
   a release; CI runs it as a warning.
 - A dark royal-court look: near-black panel, gold lines, crimson buttons, a crown over the title and
-  the advisor's portrait beside each answer; an app icon on macOS; a bundled font, Gentium Book Plus 6.200 by SIL International (SIL Open
+  the advisor's portrait beside each answer; an app icon on macOS, and
+  its simple form in the menu bar; a bundled font, Gentium Book Plus 6.200 by SIL International (SIL Open
   Font License 1.1), embedded unmodified in the app; its licence is in the generated third-party
   notices.
 - `curia --smoke` draws a canned conversation (no network, no key, no game) and checks that the
