@@ -61,9 +61,9 @@ FontSet loadFonts() {
 void applyTheme(float uiScale, const FontSet& fonts) {
     namespace p = palette;
     ImGuiStyle style;
-    ImGui::StyleColorsLight(&style);
+    ImGui::StyleColorsDark(&style);
 
-    style.WindowPadding = ImVec2(14.0F, 12.0F);
+    style.WindowPadding = ImVec2(18.0F, 14.0F);
     style.FramePadding = ImVec2(10.0F, 6.0F);
     style.ItemSpacing = ImVec2(8.0F, 8.0F);
     style.ItemInnerSpacing = ImVec2(6.0F, 4.0F);
@@ -84,15 +84,16 @@ void applyTheme(float uiScale, const FontSet& fonts) {
     ImVec4* colors = style.Colors;
     colors[ImGuiCol_Text] = p::kInk.vec4();
     colors[ImGuiCol_TextDisabled] = p::kMuted.vec4();
-    colors[ImGuiCol_WindowBg] = p::kParchment.vec4();
-    colors[ImGuiCol_ChildBg] = p::kParchment.vec4(0.0F);
+    // The clear colour fills the window; the frame around the panel is drawn behind the content.
+    colors[ImGuiCol_WindowBg] = p::kPanel.vec4(0.0F);
+    colors[ImGuiCol_ChildBg] = p::kPanel.vec4(0.0F);
     colors[ImGuiCol_PopupBg] = p::kAnswer.vec4();
     colors[ImGuiCol_Border] = p::kFrame.vec4();
-    colors[ImGuiCol_BorderShadow] = p::kInk.vec4(0.0F);
+    colors[ImGuiCol_BorderShadow] = p::kPanel.vec4(0.0F);
     colors[ImGuiCol_FrameBg] = p::kInput.vec4();
     colors[ImGuiCol_FrameBgHovered] = p::kInput.vec4();
     colors[ImGuiCol_FrameBgActive] = p::kInput.vec4();
-    colors[ImGuiCol_ScrollbarBg] = p::kParchment.vec4(0.0F);
+    colors[ImGuiCol_ScrollbarBg] = p::kPanel.vec4(0.0F);
     colors[ImGuiCol_ScrollbarGrab] = p::kRule.vec4(0.55F);
     colors[ImGuiCol_ScrollbarGrabHovered] = p::kRule.vec4(0.8F);
     colors[ImGuiCol_ScrollbarGrabActive] = p::kRule.vec4();
@@ -103,9 +104,9 @@ void applyTheme(float uiScale, const FontSet& fonts) {
     colors[ImGuiCol_HeaderHovered] = p::kQuestion.vec4();
     colors[ImGuiCol_HeaderActive] = p::kQuestion.vec4();
     colors[ImGuiCol_Separator] = p::kRule.vec4();
-    colors[ImGuiCol_TextSelectedBg] = p::kAccent.vec4(0.25F);
+    colors[ImGuiCol_TextSelectedBg] = p::kGold.vec4(0.35F);
     colors[ImGuiCol_InputTextCursor] = p::kInk.vec4();
-    colors[ImGuiCol_NavCursor] = p::kAccent.vec4();
+    colors[ImGuiCol_NavCursor] = p::kGold.vec4();
 
     style.ScaleAllSizes(uiScale);
     style.FontSizeBase = fonts.baseSize();

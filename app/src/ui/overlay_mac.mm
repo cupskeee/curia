@@ -102,8 +102,8 @@ public:
             panel.releasedWhenClosed = NO;
             panel.acceptsMouseMovedEvents = YES;
             panel.animationBehavior = NSWindowAnimationBehaviorNone;
-            // Opaque parchment until the first frame is drawn (no transparency in M4).
-            panel.backgroundColor = colour(palette::kParchment);
+            // Opaque panel colour until the first frame is drawn (no transparency in M4).
+            panel.backgroundColor = colour(palette::kPanel);
             panel.level = NSScreenSaverWindowLevel;
             panel.collectionBehavior = NSWindowCollectionBehaviorCanJoinAllSpaces |
                                        NSWindowCollectionBehaviorFullScreenAuxiliary |

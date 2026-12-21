@@ -67,6 +67,10 @@ struct ChatView {
     // Its lead is bold.
     AnswerText pauseReminder;
     std::string inputHint;
+    // Questions to click, above the input box; empty until Curia is set up and has seen the realm.
+    // They stay (switched off) while a question is in flight, so that nothing jumps.
+    std::vector<std::string> suggestions;
+    bool canSuggest = false;
     // Send (the button and Enter): configured, nothing in flight and a question typed.
     bool canSend = false;
     // Stop (the button and Cmd+. on macOS): a question is in flight.

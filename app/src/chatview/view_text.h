@@ -75,6 +75,12 @@ inline constexpr std::string_view kCutShort =
     "The answer was cut short because it reached its length limit. Ask for a shorter answer, or "
     "ask again.";
 
+// The title at the top of the window.
+inline constexpr std::string_view kTitle = "Curia";
+// Questions to click for a player who does not know what to ask (a click sends one).
+inline constexpr std::array<std::string_view, 3> kSuggestions = {
+    "Is my heir safe?", "Who might rebel?", "Can I afford a war?"};
+
 // Buttons.
 inline constexpr std::string_view kSend = "Send";
 inline constexpr std::string_view kStop = "Stop";
@@ -94,7 +100,7 @@ std::string seenFrom(const bridge::Date& date);
 
 // Every fixed text above (the plain-words test walks them; the smoke test checks the font has
 // every character of them).
-inline constexpr std::array<std::string_view, 28> kAllFixedTexts = {
+inline constexpr std::array<std::string_view, 32> kAllFixedTexts = {
     kNothingReadYet,
     kSeenFromStart,
     kSeenFromEnd,
@@ -123,6 +129,10 @@ inline constexpr std::array<std::string_view, 28> kAllFixedTexts = {
     kTrayShow,
     kTrayHide,
     kTrayQuit,
+    kTitle,
+    kSuggestions[0],
+    kSuggestions[1],
+    kSuggestions[2],
 };
 
 }  // namespace curia::chatview::text

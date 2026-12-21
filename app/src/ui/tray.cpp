@@ -41,7 +41,7 @@ SDL_Surface* drawIcon() {
         return nullptr;
     }
     const Rgb disc = palette::kAccent;
-    const Rgb light = palette::kParchment;
+    const Rgb light = palette::kInk;
     const double centre = kIconSide / 2.0;
     const double discRadius = 19.5;
     const double rimRadius = 21.5;

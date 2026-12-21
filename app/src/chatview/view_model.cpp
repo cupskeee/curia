@@ -184,6 +184,10 @@ ChatView buildChatView(const ViewInputs& inputs) {
     view.inputHint = std::string(text::kInputHint);
     view.canSend = inputs.configured && !busy && !inputs.draftEmpty;
     view.canStop = busy;
+    if (inputs.configured && inputs.hasSnapshot) {
+        view.suggestions.assign(text::kSuggestions.begin(), text::kSuggestions.end());
+        view.canSuggest = !busy;
+    }
     return view;
 }
 

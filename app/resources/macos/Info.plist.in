@@ -10,6 +10,8 @@
     <string>en</string>
     <key>CFBundleExecutable</key>
     <string>curia</string>
+    <key>CFBundleIconFile</key>
+    <string>Curia</string>
     <key>CFBundleIdentifier</key>
     <string>io.github.cupskeee.curia</string>
     <key>CFBundleInfoDictionaryVersion</key>
