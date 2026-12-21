@@ -50,7 +50,7 @@ Terminal window you start Curia from (and, for the optional section 8, in one se
    `ctest` for this sitting (nothing needs it, and the window tests stay off unless you switch them
    on, D25). The `SDKROOT` line makes the build use the SDK of the selected Xcode; without it the
    build fails when the Command Line Tools are newer than Xcode (`research-notes.md` §2.18).
-3. **The mod, version 0.2.2.** Quit CK3 and the Paradox Launcher completely, then:
+3. **The mod, version 0.2.3.** Quit CK3 and the Paradox Launcher completely, then:
 
    ```sh
    tools/m3/install_mod.sh --dry-run
@@ -58,7 +58,7 @@ Terminal window you start Curia from (and, for the optional section 8, in one se
    grep '^version' "$HOME/Documents/Paradox Interactive/Crusader Kings III/mod/curia/descriptor.mod"
    ```
 
-   The last line shows `version="0.2.2"`. The installer refuses while CK3 runs (exit 2). In the
+   The last line shows `version="0.2.3"`. The installer refuses while CK3 runs (exit 2). In the
    launcher the playset with Curia stays active and enabled, as in M3. Start the game only with the
    plain **Play** button, never the debug launch button.
 4. **A spending limit.** In the service's console set a spend limit of **$5** for the key you use
@@ -413,7 +413,7 @@ Criteria 2 and 5 are checked by CI; criterion 9 was the quality sitting (done).
 | Date | |
 | macOS version | |
 | CK3 version | |
-| Mod version installed | 0.2.2 (from step 0.3) |
+| Mod version installed | 0.2.3 (from step 0.3) |
 | Build commit | |
 | Displays (how many, which one is CK3's) | |
 | Displays have separate Spaces | |
