@@ -105,6 +105,7 @@ Kept in the docs so the design is not lost. Nothing here is built or scheduled f
 ### 4.6 Settings and secrets
 - **FR-SET-1** Settings UI: provider, base URL, model, key, cache TTL, thinking display, overlay position/scale, hotkey, log folder override, log-silence thresholds.
 - **FR-SET-2** API keys in the OS secure store: Windows Credential Manager; macOS Keychain; Linux libsecret. If no Secret Service provider exists on Linux: **session-only in memory** (D11), with a clear message; never plaintext in the config file. (A development-only environment variable is allowed in M4 and never shipped or logged.)
+- *Status (2026-12-21): the first part is built: a Settings screen with the key (macOS Keychain; elsewhere until Curia quits, D11) and the model from the models endpoint. The other settings of FR-SET-1, Windows Credential Manager and libsecret are open.*
 - **FR-SET-3** Non-secret settings in a JSON file in the per-user config directory.
 
 ### 4.7 Advisor behaviour

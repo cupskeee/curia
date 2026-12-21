@@ -30,11 +30,11 @@ endfunction()
 
 # --- curia_core: everything that needs no windowing, UI or networking --------
 if(WIN32)
-    set(CURIA_PLATFORM_SOURCES src/platform/win/platform_win.cpp)
+    set(CURIA_PLATFORM_SOURCES src/platform/win/platform_win.cpp src/platform/secret_store_none.cpp)
 elseif(APPLE)
-    set(CURIA_PLATFORM_SOURCES src/platform/mac/platform_mac.mm)
+    set(CURIA_PLATFORM_SOURCES src/platform/mac/platform_mac.mm src/platform/mac/secret_store_mac.cpp)
 else()
-    set(CURIA_PLATFORM_SOURCES src/platform/linux/platform_linux.cpp)
+    set(CURIA_PLATFORM_SOURCES src/platform/linux/platform_linux.cpp src/platform/secret_store_none.cpp)
 endif()
 
 configure_file(src/core/version.h.in ${CMAKE_CURRENT_BINARY_DIR}/generated/curia/version.h @ONLY)
@@ -65,6 +65,7 @@ add_library(curia_core STATIC
     src/chatview/utf8.cpp
     src/chatview/view_model.cpp
     src/chatview/view_text.cpp
+    src/core/account.cpp
     src/core/build_info.cpp
     src/core/app_controller.cpp
     src/core/app_log.cpp
@@ -77,6 +78,7 @@ add_library(curia_core STATIC
     src/core/json_lines.cpp
     src/core/redact.cpp
     src/core/secret.cpp
+    src/core/settings_file.cpp
     src/core/transcript_writer.cpp
     src/core/ui_message.cpp
     src/core/ui_pacing.cpp
@@ -88,6 +90,7 @@ add_library(curia_core STATIC
     src/providers/anthropic_request.cpp
     src/providers/anthropic_stream.cpp
     src/providers/chat_error.cpp
+    src/providers/model_list.cpp
     src/providers/provider_util.cpp
     src/platform/game_window.cpp
     src/platform/placement.cpp
@@ -102,7 +105,7 @@ endif()
 if(APPLE)
     # platform/mac/platform_mac.mm: NSWorkspace (is CK3 running, in front) and the window list.
     target_compile_options(curia_core PRIVATE $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>)
-    target_link_libraries(curia_core PUBLIC "-framework AppKit" "-framework CoreGraphics")
+    target_link_libraries(curia_core PUBLIC "-framework AppKit" "-framework CoreGraphics" "-framework Security")
 endif()
 curia_configure_target(curia_core)
 
@@ -147,6 +150,7 @@ if(CURIA_BUILD_APP)
     # provider). curia_core stays free of curl so the sanitizer and fuzz presets still build.
     add_library(curia_http STATIC
         src/http/anthropic_provider.cpp
+        src/http/model_lister.cpp
         src/http/header_capture.cpp
         src/http/http_client.cpp
         src/http/tls_policy.cpp
@@ -206,6 +210,8 @@ if(CURIA_BUILD_APP)
         src/ui/chat_window.cpp
         src/ui/overlay_plain.cpp
         src/ui/sdl_renderer_backend.cpp
+        src/ui/settings_panel.cpp
+        src/ui/widgets.cpp
         src/ui/smoke_run.cpp
         src/ui/theme.cpp
         src/ui/tray.cpp
@@ -282,7 +288,8 @@ if(CURIA_BUILD_APP)
         # the game (--smoke-scene): the layouts the screenshots of a UI change are taken from.
         add_test(NAME app_smoke_notices COMMAND curia --smoke --smoke-scene notices)
         add_test(NAME app_smoke_start COMMAND curia --smoke --smoke-scene start)
-        set_tests_properties(app_smoke_notices app_smoke_start PROPERTIES LABELS smoke TIMEOUT 60)
+        add_test(NAME app_smoke_settings COMMAND curia --smoke --smoke-scene settings)
+        set_tests_properties(app_smoke_notices app_smoke_start app_smoke_settings PROPERTIES LABELS smoke TIMEOUT 60)
 
         # Idle test: the event loop must not draw frames while nothing happens (needs a display;
         # the software renderer avoids needing a GPU). Do not move the mouse over the window while
@@ -293,6 +300,14 @@ if(CURIA_BUILD_APP)
     endif()
 
     if(APPLE AND CURIA_GUI_TESTS)
+        # The real Keychain with a made-up secret of its own (it asks nobody anything: the program
+        # reads only what it wrote itself).
+        add_executable(curia_keychain_check tests/keychain_check.cpp)
+        target_link_libraries(curia_keychain_check PRIVATE curia_core)
+        curia_configure_target(curia_keychain_check)
+        add_test(NAME keychain_check COMMAND curia_keychain_check)
+        set_tests_properties(keychain_check PROPERTIES LABELS smoke TIMEOUT 60)
+
         # The same canned conversation in the overlay panel (the macOS recipe of M2: a wrapped
         # non-activating NSPanel at the screen-saver level). It asks for no keys itself, but the
         # launch can make it the active app with the panel key.
@@ -382,6 +397,7 @@ if(CURIA_BUILD_TESTS)
         tests/test_chatview_layout.cpp
         tests/test_chatview_model.cpp
         tests/test_chatview_text.cpp
+        tests/test_account.cpp
         tests/test_check_api_report.cpp
         tests/test_cli.cpp
         tests/test_app_log.cpp
@@ -460,6 +476,7 @@ if(CURIA_BUILD_APP AND CURIA_BUILD_TESTS)
         http_tests/test_anthropic_provider.cpp
         http_tests/test_header_capture.cpp
         http_tests/test_http_client.cpp
+        http_tests/test_model_lister.cpp
         http_tests/test_tls_policy.cpp
         http_tests/test_transport_error.cpp)
     target_link_libraries(curia_http_tests PRIVATE curia_http doctest::doctest)

@@ -20,6 +20,8 @@
 // between the render backend's beginFrame() and endFrame().
 namespace curia::ui {
 
+class SettingsPanel;
+
 // What the player did in one frame.
 struct ChatActions {
     // Send was clicked or Enter pressed while sending is possible; the text is draft().
@@ -31,6 +33,8 @@ struct ChatActions {
     bool hide = false;
     // A suggested question was clicked (its place in ChatView::suggestions).
     std::optional<std::size_t> suggestion;
+    bool openSettings = false;
+    bool closeSettings = false;
     // Copy was clicked on the answer of this transcript entry.
     std::optional<std::size_t> copy;
 };
@@ -39,7 +43,8 @@ class ChatViewUi {
 public:
     ChatViewUi(FontSet fonts, ViewArt art);
 
-    ChatActions draw(const chatview::ChatView& view);
+    // `settings`: null = no Settings button; an open panel is drawn in place of the conversation.
+    ChatActions draw(const chatview::ChatView& view, SettingsPanel* settings);
 
     // The text in the input box (what the player typed).
     const std::string& draft() const { return draft_; }
@@ -85,7 +90,8 @@ private:
     std::size_t suggestionsThatFit(const chatview::ChatView& view, float width) const;
     void drawSuggestions(const chatview::ChatView& view, float width, ChatActions& actions) const;
     // The status line and the notices, each as tall as its text needs.
-    void drawTop(const chatview::ChatView& view, float width);
+    void drawTop(const chatview::ChatView& view, float width, bool offerSettings,
+                 ChatActions& actions);
     void drawConversation(const chatview::ChatView& view, float height, ChatActions& actions);
     void drawEmptyState(const std::string& text, float height);
     void drawQuestion(const chatview::ViewItem& item);

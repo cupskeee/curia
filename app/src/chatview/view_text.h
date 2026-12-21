@@ -81,6 +81,49 @@ inline constexpr std::string_view kTitle = "Curia";
 inline constexpr std::array<std::string_view, 3> kSuggestions = {
     "Is my heir safe?", "Who might rebel?", "Can I afford a war?"};
 
+// The Settings screen (FR-SET-1, the key and the model).
+inline constexpr std::string_view kSettings = "Settings";
+inline constexpr std::string_view kNeedsKey =
+    "To ask your advisor something, add an API key in Settings.";
+inline constexpr std::string_view kSettingsKey = "Anthropic API key";
+inline constexpr std::string_view kKeyNone = "No key yet. Paste yours below.";
+inline constexpr std::string_view kKeySaved =
+    "Your key is saved in this Mac's Keychain. Paste another one to replace it.";
+inline constexpr std::string_view kKeySession =
+    "Your key is in use until you quit Curia; it is not saved.";
+inline constexpr std::string_view kKeyExternal =
+    "Curia uses the key it was started with. Paste one here to use that instead.";
+inline constexpr std::string_view kKeyHint = "Paste your key";
+inline constexpr std::string_view kKeyCost =
+    "Anthropic charges your account for the questions you ask.";
+inline constexpr std::string_view kChecking = "Checking...";
+inline constexpr std::string_view kConnected = "Connected. Your advisor is ready.";
+inline constexpr std::string_view kConnectedNotSaved =
+    "Connected, but the key could not be saved: you will need it again next time.";
+inline constexpr std::string_view kKeyRemoved = "The key was removed.";
+inline constexpr std::string_view kKeyShape =
+    "That does not look like a key. Copy the whole key and paste it again.";
+inline constexpr std::string_view kKeyRefused =
+    "Anthropic did not accept this key. Check that it is complete and still active.";
+inline constexpr std::string_view kOffline =
+    "Could not reach Anthropic. Check your internet connection and try again.";
+inline constexpr std::string_view kCheckFailed =
+    "Anthropic could not check the key right now. Try again in a moment.";
+inline constexpr std::string_view kNoModels = "This key cannot use any model.";
+inline constexpr std::string_view kStoreUnreadable =
+    "The saved key could not be read. Paste it again, or restart Curia and allow the access.";
+inline constexpr std::string_view kRemoveFailed = "The key could not be removed. Try again.";
+inline constexpr std::string_view kSettingsModel = "Model";
+inline constexpr std::string_view kModelLater = "You can choose one once a key is connected.";
+inline constexpr std::string_view kModelNote =
+    "Your next question uses this model. Bigger models cost more.";
+inline constexpr std::string_view kConnect = "Connect";
+inline constexpr std::string_view kPaste = "Paste";
+inline constexpr std::string_view kGetKey = "Get a key";
+inline constexpr std::string_view kGetKeyUrl = "https://console.anthropic.com/settings/keys";
+inline constexpr std::string_view kRemoveKey = "Remove key";
+inline constexpr std::string_view kDone = "Done";
+
 // Buttons.
 inline constexpr std::string_view kSend = "Send";
 inline constexpr std::string_view kStop = "Stop";
@@ -100,7 +143,7 @@ std::string seenFrom(const bridge::Date& date);
 
 // Every fixed text above (the plain-words test walks them; the smoke test checks the font has
 // every character of them).
-inline constexpr std::array<std::string_view, 32> kAllFixedTexts = {
+inline constexpr std::array<std::string_view, 60> kAllFixedTexts = {
     kNothingReadYet,
     kSeenFromStart,
     kSeenFromEnd,
@@ -133,6 +176,34 @@ inline constexpr std::array<std::string_view, 32> kAllFixedTexts = {
     kSuggestions[0],
     kSuggestions[1],
     kSuggestions[2],
+    kSettings,
+    kNeedsKey,
+    kSettingsKey,
+    kKeyNone,
+    kKeySaved,
+    kKeySession,
+    kKeyExternal,
+    kKeyHint,
+    kKeyCost,
+    kChecking,
+    kConnected,
+    kConnectedNotSaved,
+    kKeyRemoved,
+    kKeyShape,
+    kKeyRefused,
+    kOffline,
+    kCheckFailed,
+    kNoModels,
+    kStoreUnreadable,
+    kRemoveFailed,
+    kSettingsModel,
+    kModelLater,
+    kModelNote,
+    kConnect,
+    kPaste,
+    kGetKey,
+    kRemoveKey,
+    kDone,
 };
 
 }  // namespace curia::chatview::text

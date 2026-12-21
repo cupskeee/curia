@@ -12,7 +12,7 @@
 namespace curia::ui {
 
 ChatWindow::ChatWindow(AppController& controller, FontSet fonts, ViewArt art, Options options)
-    : controller_(controller), view_(fonts, art) {
+    : controller_(controller), fonts_(fonts), view_(fonts, art) {
     facts_.gameFolderFound = options.gameFolderFound;
     facts_.ck3FolderInDocuments = options.ck3FolderInDocuments;
     controller_.setObserver(this);
@@ -29,7 +29,15 @@ void ChatWindow::draw() {
     // finished answers once sessions get long enough for it to show.
     lastView_ = chatview::buildChatView(chatview::viewInputs(controller_, facts_));
     spinnerActive_ = lastView_.spinnerActive;
-    const ChatActions actions = view_.draw(lastView_);
+    const ChatActions actions = view_.draw(lastView_, settings_.get());
+    if (actions.openSettings) {
+        openSettings();
+    }
+    if (actions.closeSettings) {
+        settings_->close();
+        view_.focusInput();
+        changed_ = true;
+    }
     if (actions.stop) {
         controller_.onStop();
     }
@@ -68,6 +76,24 @@ bool ChatWindow::submitSuggestion(std::size_t index) {
     view_.focusInput();
     changed_ = true;
     return true;
+}
+
+void ChatWindow::offerSettings(Account& account) {
+    account_ = &account;
+    settings_ = std::make_unique<SettingsPanel>(account, fonts_);
+}
+
+void ChatWindow::openSettings() {
+    if (settings_ != nullptr) {
+        settings_->open();
+        changed_ = true;
+    }
+}
+
+void ChatWindow::pumpAccount() {
+    if (account_ != nullptr && account_->pump()) {
+        changed_ = true;
+    }
 }
 
 void ChatWindow::setDraft(std::string_view text) {

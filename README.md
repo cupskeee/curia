@@ -132,18 +132,12 @@ export CURIA_MODEL=mock-model-1
 build/macos-arm64/app/curia --log <LOG path> --test-endpoint http://127.0.0.1:<port>
 ```
 
-With the real service, type the key at a hidden prompt in your own terminal, so that it is
-neither shown nor kept in the shell history (never put a real key into a command, a file or
-a chat), set the model, and run `curia` with no flag: it reads `debug.log` from CK3's
-folder in Documents and shows the realm once you click Advisor in the game. The full steps
-are in [docs/spikes/m4-quality-check.md](docs/spikes/m4-quality-check.md).
-
-```sh
-read -s "CURIA_ANTHROPIC_API_KEY?API key (nothing is shown): "   # zsh; bash: read -rs -p "API key: " CURIA_ANTHROPIC_API_KEY
-export CURIA_ANTHROPIC_API_KEY; echo
-export CURIA_MODEL=<model>                # a model ID from the provider's list
-build/macos-arm64/app/curia
-```
+With the real service, run `curia` with no flag. The Settings screen opens by itself while there is
+no key: paste your Anthropic API key there and choose a model. On macOS the key is kept in the
+Keychain; on Windows and Linux, for now, until you quit Curia. It reads `debug.log` from CK3's
+folder in Documents and shows the realm once you click Advisor in the game. For development the key
+and the model can still come from the environment
+([docs/spikes/m4-quality-check.md](docs/spikes/m4-quality-check.md)); they win over Settings.
 
 On macOS the chat opens in an overlay that floats over CK3, also over its Fullscreen mode, without
 a Dock icon (`--window plain` gives a normal window instead). It appears when Curia starts and

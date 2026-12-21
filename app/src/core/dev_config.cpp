@@ -11,11 +11,12 @@ namespace {
 constexpr const char* kKeyVariable = "CURIA_ANTHROPIC_API_KEY";
 constexpr const char* kModelVariable = "CURIA_MODEL";
 
+constexpr std::size_t kMaxKeyBytes = 4096;
+constexpr std::size_t kMaxModelBytes = 128;
+
 #if defined(CURIA_ENABLE_DEV_ENV)
 constexpr const char* kLogContentVariable = "CURIA_LOG_CONTENT";
 constexpr const char* kTranscriptDirVariable = "CURIA_TRANSCRIPT_DIR";
-constexpr std::size_t kMaxKeyBytes = 4096;
-constexpr std::size_t kMaxModelBytes = 128;
 
 constexpr std::string_view kKeyRule =
     "CURIA_ANTHROPIC_API_KEY is not usable: it must be 8 to 4096 printable ASCII characters "
@@ -42,19 +43,6 @@ bool validPathText(const std::string& value) {
     return true;
 }
 
-bool validKey(const std::string& value) {
-    if (value.size() < SecretRegistry::kMinSecretBytes || value.size() > kMaxKeyBytes) {
-        return false;
-    }
-    for (const char ch : value) {
-        const auto byte = static_cast<unsigned char>(ch);
-        if (byte <= 0x20 || byte >= 0x7f) {
-            return false;  // blank, control or non-ASCII (this also rejects a pasted newline)
-        }
-    }
-    return true;
-}
-
 // The key as it would read inside a JSON string, or empty when that is the same text. A key made
 // by hand may hold a quote or a backslash, which a request body would escape; the registry matches
 // raw bytes, so the escaped form is registered too. (Real keys never need this.)
@@ -73,7 +61,33 @@ std::string jsonEscaped(const std::string& key) {
     return out;
 }
 
-bool validModel(const std::string& value) {
+#endif  // CURIA_ENABLE_DEV_ENV
+
+bool hasProblemAbout(const DevConfig& config, std::string_view variable) {
+    for (const std::string& problem : config.problems) {
+        if (problem.compare(0, variable.size(), variable) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+}  // namespace
+
+bool isUsableApiKey(std::string_view value) {
+    if (value.size() < SecretRegistry::kMinSecretBytes || value.size() > kMaxKeyBytes) {
+        return false;
+    }
+    for (const char ch : value) {
+        const auto byte = static_cast<unsigned char>(ch);
+        if (byte <= 0x20 || byte >= 0x7f) {
+            return false;  // blank, control or non-ASCII (this also rejects a pasted newline)
+        }
+    }
+    return true;
+}
+
+bool isUsableModelId(std::string_view value) {
     if (value.empty() || value.size() > kMaxModelBytes) {
         return false;
     }
@@ -88,19 +102,6 @@ bool validModel(const std::string& value) {
     return true;
 }
 
-#endif  // CURIA_ENABLE_DEV_ENV
-
-bool hasProblemAbout(const DevConfig& config, std::string_view variable) {
-    for (const std::string& problem : config.problems) {
-        if (problem.compare(0, variable.size(), variable) == 0) {
-            return true;
-        }
-    }
-    return false;
-}
-
-}  // namespace
-
 DevConfig loadDevConfig(const platform::GetEnv& getenv, SecretRegistry& registry) {
     DevConfig config;
 #if defined(CURIA_ENABLE_DEV_ENV)
@@ -109,7 +110,7 @@ DevConfig loadDevConfig(const platform::GetEnv& getenv, SecretRegistry& registry
     }
     std::string key = getenv(kKeyVariable);
     if (!key.empty()) {
-        if (!validKey(key)) {
+        if (!isUsableApiKey(key)) {
             wipe(key);
             config.problems.emplace_back(kKeyRule);
         } else {
@@ -128,7 +129,7 @@ DevConfig loadDevConfig(const platform::GetEnv& getenv, SecretRegistry& registry
     }
     std::string model = getenv(kModelVariable);
     if (!model.empty()) {
-        if (validModel(model)) {
+        if (isUsableModelId(model)) {
             config.model = std::move(model);
         } else {
             config.problems.emplace_back(kModelRule);

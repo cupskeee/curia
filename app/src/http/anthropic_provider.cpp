@@ -322,8 +322,15 @@ std::vector<Header> makeAnthropicHeaders(AuthStyle auth, std::shared_ptr<const S
 
 AnthropicProvider::AnthropicProvider(net::Endpoint endpoint, SecretString apiKey,
                                      AnthropicProviderOptions options)
-    : endpoint_(std::move(endpoint)), key_(std::make_shared<const SecretString>(std::move(apiKey))),
-      options_(std::move(options)), client_(options_.http) {
+    : AnthropicProvider(std::move(endpoint),
+                        std::make_shared<const SecretString>(std::move(apiKey)),
+                        std::move(options)) {}
+
+AnthropicProvider::AnthropicProvider(net::Endpoint endpoint,
+                                     std::shared_ptr<const SecretString> apiKey,
+                                     AnthropicProviderOptions options)
+    : endpoint_(std::move(endpoint)), key_(std::move(apiKey)), options_(std::move(options)),
+      client_(options_.http) {
     // No log line, error or token may carry the key from here on.
     SecretRegistry::instance().add(*key_);
     stallSeconds_ =

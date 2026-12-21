@@ -31,6 +31,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <future>
 #include <iostream>
 #include <iterator>
 #include <memory>
@@ -46,6 +47,7 @@
 #include "core/dev_config.h"
 #include "core/redact.h"
 #include "http/anthropic_provider.h"
+#include "http/model_lister.h"
 #include "net/endpoint_policy.h"
 #include "providers/cancel_token.h"
 #include "providers/chat_types.h"
@@ -76,6 +78,7 @@ struct Options {
     long long lingerMs = 0;
     int maxTokens = 256;
     bool showThinking = false;
+    bool listModels = false;
     std::optional<std::string> logDir;
 };
 
@@ -83,7 +86,8 @@ void printUsage() {
     std::fputs(
         "usage: curia_chat_probe [--test-endpoint http://127.0.0.1:PORT] [--model NAME]\n"
         "                        [--prompt TEXT] [--persona TEXT] [--snapshot TEXT]\n"
-        "                        [--auth bearer|x-api-key] [--max-tokens N] [--show-thinking]\n"
+        "                        [--auth bearer|x-api-key] [--max-tokens N] [--show-thinking] "
+        "[--list-models]\n"
         "                        [--stall-timeout-ms N] [--connect-timeout-ms N]\n"
         "                        [--cancel-after-tokens N] [--cancel-after-ms N]\n"
         "                        [--destroy-after-tokens N] [--overall-timeout-ms N]\n"
@@ -154,6 +158,10 @@ std::string parseArguments(int argc, char** argv, Options& options) {
         };
         std::string value;
         long long number = 0;
+        if (flag == "--list-models") {
+            options.listModels = true;
+            continue;
+        }
         if (flag == "--show-thinking") {
             options.showThinking = true;
             continue;
@@ -341,6 +349,29 @@ int main(int argc, char** argv) {
     }
     if (options.connectTimeoutMs.has_value()) {
         providerOptions.http.connectTimeout = std::chrono::milliseconds(*options.connectTimeoutMs);
+    }
+
+    if (options.listModels) {
+        // The Settings screen's request: one line with the ids, or the error's code.
+        curia::http::ModelLister lister(options.auth, appLog.get(), providerOptions.http);
+        std::promise<curia::providers::ModelListResult> promise;
+        auto future = promise.get_future();
+        lister.list(endpoint,
+                    std::make_shared<const curia::SecretString>(std::move(*config.apiKey)),
+                    [&promise](curia::providers::ModelListResult result) {
+                        promise.set_value(std::move(result));
+                    });
+        const curia::providers::ModelListResult result = future.get();
+        json ids = json::array();
+        for (const curia::providers::ModelInfo& info : result.models) {
+            ids.push_back(info.id);
+        }
+        const json error = result.error.has_value()
+                               ? json(curia::providers::toString(result.error->code))
+                               : json(nullptr);
+        std::printf("%s\n",
+                    json{{"event", "models"}, {"ids", ids}, {"error", error}}.dump().c_str());
+        return result.error.has_value() ? kExitChatError : kExitDone;
     }
 
     auto provider = std::make_unique<curia::http::AnthropicProvider>(

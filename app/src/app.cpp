@@ -20,14 +20,21 @@
 #include "bridge/log_tailer.h"
 #include "bridge/log_watcher.h"
 #include "chatview/log_path.h"
+#include "chatview/view_text.h"
+#include "core/account.h"
 #include "core/app_controller.h"
 #include "core/app_log.h"
 #include "core/clock.h"
 #include "core/dev_config.h"
 #include "core/game_poll.h"
+#include "core/settings_file.h"
 #include "core/ui_pacing.h"
 #include "headless/headless_modes.h"
+#include "http/anthropic_provider.h"
+#include "http/model_lister.h"
+#include "net/endpoint_policy.h"
 #include "platform/platform.h"
+#include "platform/secret_store.h"
 #include "ui/art.h"
 #include "ui/chat_window.h"
 #include "ui/hotkey.h"
@@ -136,7 +143,8 @@ struct WindowSetup {
     std::unique_ptr<AppLog> log;
     std::shared_ptr<providers::Provider> provider;
     std::string model;
-    // Why there is no provider (names variables only, never a value).
+    // Why there is no provider although a development variable is set (names variables only, never
+    // a value). Empty when none is set: the player adds a key in Settings.
     std::string notConfigured;
     chatview::LogPathChoice logPath;
     // CK3's user folder is under Documents on this OS (the folder-not-found text says so).
@@ -170,7 +178,9 @@ bool prepareWindow(const CliOptions& options, WindowSetup& setup) {
         return false;
     }
     if (provider.provider == nullptr) {
-        setup.notConfigured = describeNotConfigured(config);
+        const bool anyVariable = presence.key == "set" || presence.key == "unusable" ||
+                                 presence.model == "set" || presence.model == "unusable";
+        setup.notConfigured = anyVariable ? describeNotConfigured(config) : std::string();
     }
     setup.provider = std::move(provider.provider);
     setup.model = std::move(provider.model);
@@ -385,6 +395,7 @@ int runEventLoop(Loop& loop) {
         if (wake || !loop.controller.mailbox()->empty()) {
             loop.controller.pump();
         }
+        loop.chat.pumpAccount();
         if (tick) {
             // The poll first: a CK3 start or quit seen on this tick is logged (ck3_running) before
             // the byte counts the controller's tick may write (log_bytes), so the analysis of the
@@ -473,6 +484,66 @@ int runEventLoop(Loop& loop) {
     return exitCode;
 }
 
+// The account behind Settings with its real services: the Keychain, the settings file, the list of
+// models and the provider.
+struct AccountServices {
+    AccountServices(const CliOptions& options, const WindowSetup& setup, AppController& controller,
+                    std::function<void()> wake)
+        : store(options.testEndpoint.empty() ? platform::createSecretStore() : nullptr),
+          lister(headless::toAuthStyle(options.auth), setup.log.get()),
+          account(deps(options, setup, controller, std::move(wake))) {}
+
+    Account::Deps deps(const CliOptions& options, const WindowSetup& setup,
+                       AppController& controller, std::function<void()> wake) {
+        const std::string testEndpoint = options.testEndpoint;
+        // The endpoint of a key: the real service, or --test-endpoint for a key that says FAKE.
+        auto endpointFor = [testEndpoint](const SecretString& key, net::Endpoint& endpoint) {
+            std::optional<std::string_view> flag;
+            if (!testEndpoint.empty()) {
+                flag = testEndpoint;
+            }
+            std::string error;
+            return net::makeEndpoint(flag, &key, endpoint, error);
+        };
+        http::AnthropicProviderOptions providerOptions;
+        providerOptions.auth = headless::toAuthStyle(options.auth);
+        providerOptions.log = setup.log.get();
+
+        Account::Deps deps;
+        deps.store = store.get();
+        if (testEndpoint.empty()) {
+            deps.settingsFile = defaultSettingsFile();
+        }
+        deps.wake = std::move(wake);
+        deps.listModels = [this, endpointFor](const Account::Key& key, Account::ListDone done) {
+            net::Endpoint endpoint;
+            if (!endpointFor(*key, endpoint)) {
+                providers::ModelListResult refused;
+                refused.error = providers::ChatError{};
+                done(std::move(refused));
+                return;
+            }
+            lister.list(endpoint, key, std::move(done));
+        };
+        deps.apply = [&controller, endpointFor, providerOptions](const Account::Key& key,
+                                                                 const std::string& model) {
+            net::Endpoint endpoint;
+            return endpointFor(*key, endpoint) &&
+                   controller.setProvider(std::make_shared<http::AnthropicProvider>(
+                                              std::move(endpoint), key, providerOptions),
+                                          model);
+        };
+        deps.clear = [&controller] {
+            controller.setNotConfigured(std::string(chatview::text::kNeedsKey));
+        };
+        return deps;
+    }
+
+    std::unique_ptr<platform::SecretStore> store;
+    http::ModelLister lister;
+    Account account;
+};
+
 // The chat window (and --idle-test): the controller, the provider, the log watcher, in the chat
 // window also the tray, the hot key and the CK3-running poll, and the loop.
 int runWindow(const CliOptions& options, WindowSetup& setup, ui::Overlay& overlay,
@@ -489,12 +560,31 @@ int runWindow(const CliOptions& options, WindowSetup& setup, ui::Overlay& overla
         controller->setNotConfigured(setup.notConfigured);
     }
 
+    // The player's own key and model (Settings). The idle test has none, and neither the Keychain
+    // nor the settings file is touched when the requests go to a test endpoint.
+    std::unique_ptr<AccountServices> account;
+    if (!idleMode) {
+        account = std::make_unique<AccountServices>(options, setup, *controller, wake.function());
+        if (setup.provider == nullptr && setup.notConfigured.empty()) {
+            controller->setNotConfigured(std::string(chatview::text::kNeedsKey));
+            account->account.start();
+        } else if (setup.provider != nullptr) {
+            account->account.startExternal(setup.model);
+        }
+    }
+
     // The idle test reads nothing: no folder lookup, no log, no provider (deterministic).
     ui::ChatWindow::Options windowOptions;
     windowOptions.gameFolderFound = idleMode || !setup.logPath.path.empty();
     windowOptions.ck3FolderInDocuments = setup.ck3FolderInDocuments;
     auto chat =
         std::make_unique<ui::ChatWindow>(*controller, fonts, ui::loadArt(backend), windowOptions);
+    if (account != nullptr) {
+        chat->offerSettings(account->account);
+        if (!controller->configured() && !account->account.busy()) {
+            chat->openSettings();  // the first start: the one thing left to do
+        }
+    }
     if (setup.log != nullptr) {
         setup.log->log(AppLog::Level::Info, "window_start",
                        {{"pid", setup.platform != nullptr ? setup.platform->processId() : 0LL},
@@ -585,6 +675,7 @@ int runWindow(const CliOptions& options, WindowSetup& setup, ui::Overlay& overla
     tray.reset();
     wake.disarm();
     chat.reset();
+    account.reset();  // joins the net thread of the model list
     controller.reset();
     setup.provider.reset();
     return exitCode;

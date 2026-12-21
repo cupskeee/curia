@@ -256,8 +256,10 @@ bool parseCli(int argc, const char* const* argv, CliOptions& out, std::string& e
                 out.smokeScene = SmokeScene::Notices;
             } else if (name == "start") {
                 out.smokeScene = SmokeScene::Start;
+            } else if (name == "settings") {
+                out.smokeScene = SmokeScene::Settings;
             } else {
-                error = "--smoke-scene needs conversation, notices or start";
+                error = "--smoke-scene needs conversation, notices, start or settings";
                 return false;
             }
             out.smokeSceneGiven = true;
@@ -432,7 +434,7 @@ std::string_view cliUsage() {
            "             [--log-dir <dir>] [--window overlay|plain]\n"
            "             [--overlay-focus key|click|activate]\n"
            "       curia [--smoke [--screenshot <file.bmp>] [--window-size <W>x<H>]\n"
-           "             [--smoke-scene conversation|notices|start] [--overlay] |\n"
+           "             [--smoke-scene conversation|notices|start|settings] [--overlay] |\n"
            "             --idle-test <seconds> [--overlay] | --watch-log <path> [--from-start]\n"
            "             [--max-frames <n>] [--timeout-seconds <s>]] [--version] [--help]\n"
            "       curia --headless-chat --log <path> [--from-start] [--frame <snap>]\n"

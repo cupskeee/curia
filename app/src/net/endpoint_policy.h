@@ -51,9 +51,13 @@ bool makeEndpoint(std::optional<std::string_view> testEndpointFlag, const Secret
 // http or "no proxy" apply to another host.
 bool isLoopbackTestUrl(std::string_view url);
 
-// True only if `requestUrl` is exactly the endpoint's URL. The transport asserts this before it
-// attaches the key to a request, so a redirect target, a typo or a future code path that builds
-// another URL can never carry the key.
+// The address of the list of models on the same service: the endpoint's URL with "/v1/messages"
+// replaced by "/v1/models?limit=100". Empty if the endpoint's URL has another form.
+std::string modelsUrl(const Endpoint& endpoint);
+
+// True only if `requestUrl` is exactly the endpoint's URL or its modelsUrl(). The transport asserts
+// this before it attaches the key to a request, so a redirect target, a typo or a future code path
+// that builds another URL can never carry the key.
 bool authMayAttach(std::string_view requestUrl, const Endpoint& endpoint);
 
 }  // namespace curia::net

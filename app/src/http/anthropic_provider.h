@@ -81,6 +81,9 @@ class AnthropicProvider final : public providers::Provider {
 public:
     AnthropicProvider(net::Endpoint endpoint, SecretString apiKey,
                       AnthropicProviderOptions options = {});
+    // The same with a key that others hold too (never null).
+    AnthropicProvider(net::Endpoint endpoint, std::shared_ptr<const SecretString> apiKey,
+                      AnthropicProviderOptions options = {});
     ~AnthropicProvider() override;
 
     void streamChat(const providers::ChatRequest& request, providers::StreamHandlers handlers,
