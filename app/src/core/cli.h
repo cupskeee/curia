@@ -16,7 +16,7 @@ enum class AuthMode { Bearer, XApiKey };
 // What --smoke draws (--smoke-scene): the canned conversation (the default and the CI test), the
 // same conversation with the notices on top (not configured, unreadable, the test button), or the
 // window before anything has come from the game. The last frame is what --screenshot saves.
-enum class SmokeScene : std::uint8_t { Conversation, Notices, Start };
+enum class SmokeScene : std::uint8_t { Conversation, Notices, Start, Settings };
 
 // Where the chat is drawn (--window): the overlay panel that floats over CK3, also over its
 // Fullscreen Space (macOS only: the recipe of docs/architecture.md section 5.2), or a normal window
@@ -55,7 +55,7 @@ struct CliOptions {
     // --smoke only: the window's size in logical pixels (--window-size WxH); 0 = the default.
     int windowWidth = 0;
     int windowHeight = 0;
-    // --smoke only: --smoke-scene conversation|notices|start.
+    // --smoke only: --smoke-scene conversation|notices|start|settings.
     SmokeScene smokeScene = SmokeScene::Conversation;
     bool smokeSceneGiven = false;
     // Run the normal event loop for N seconds and verify that no frames are drawn while idle.

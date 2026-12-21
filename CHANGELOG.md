@@ -11,6 +11,9 @@ at `0.y.z` and anything may change between minor versions.
 
 ### Added
 
+- A Settings screen: paste your Anthropic API key and choose a model. The key is checked first and
+  then kept in the macOS Keychain (on Windows and Linux, for now, until you quit Curia). It opens by
+  itself while there is no key.
 - Suggested questions to click above the input box ("Is my heir safe?", "Who might rebel?", "Can I
   afford a war?").
 - The chat window: running `curia` with no mode flag opens a window where you ask your advisor
@@ -53,7 +56,7 @@ at `0.y.z` and anything may change between minor versions.
   notices.
 - `curia --smoke` draws a canned conversation (no network, no key, no game) and checks that the
   font has every character shown; `--screenshot <file.bmp>`, `--window-size <W>x<H>` and
-  `--smoke-scene notices|start` (the notices over the conversation, or the empty window) go with it.
+  `--smoke-scene notices|start|settings` (another state of the window) go with it.
 - `--effort default|low|medium|high|xhigh|max` and `--thinking adaptive|between_tools|disabled` for
   `--headless-chat` and `--check-api`: the request's effort and thinking settings (what is sent
   without them is under "Changed"). The headless `ready` and `done` events, the transcripts and

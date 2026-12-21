@@ -11,6 +11,8 @@
 #include <utility>
 
 #include "chatview/view_text.h"
+#include "ui/settings_panel.h"
+#include "ui/widgets.h"
 
 namespace curia::ui {
 
@@ -56,42 +58,6 @@ ImVec2 plus(ImVec2 a, ImVec2 b) {
 
 std::string label(std::string_view value) {
     return std::string(value);
-}
-
-// A button in the accent colour. A disabled one has its own colours instead of a faded look, so
-// its text stays readable.
-bool accentButton(const std::string& caption, bool enabled, ImVec2 size) {
-    namespace p = palette;
-    if (enabled) {
-        ImGui::PushStyleColor(ImGuiCol_Text, p::kOnAccent.vec4());
-    } else {
-        ImGui::PushStyleColor(ImGuiCol_Text, p::kDisabledText.vec4());
-        ImGui::PushStyleColor(ImGuiCol_Button, p::kDisabled.vec4());
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, p::kDisabled.vec4());
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, p::kDisabled.vec4());
-        ImGui::BeginDisabled();
-    }
-    const bool pressed = ImGui::Button(caption.c_str(), size);
-    if (enabled) {
-        ImGui::PopStyleColor(1);
-    } else {
-        ImGui::EndDisabled();
-        ImGui::PopStyleColor(4);
-    }
-    return pressed && enabled;
-}
-
-// A quieter button (Copy, a suggested question): the answer's own background, ink text, a thin
-// border. `width` 0 = as wide as its text needs.
-bool quietButton(const std::string& caption, bool enabled = true, float width = 0.0F) {
-    namespace p = palette;
-    ImGui::PushStyleColor(ImGuiCol_Text, enabled ? p::kInk.vec4() : p::kDisabledText.vec4());
-    ImGui::PushStyleColor(ImGuiCol_Button, p::kAnswer.vec4());
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, p::kQuestion.vec4());
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, p::kRule.vec4(0.6F));
-    const bool pressed = ImGui::Button(caption.c_str(), ImVec2(width, 0.0F));
-    ImGui::PopStyleColor(4);
-    return pressed;
 }
 
 }  // namespace
@@ -282,16 +248,35 @@ void ChatViewUi::drawHeader(float width) const {
     ImGui::Dummy(ImVec2(width, top + height - pos.y));
 }
 
-void ChatViewUi::drawTop(const chatview::ChatView& view, float width) {
+void ChatViewUi::drawTop(const chatview::ChatView& view, float width, bool offerSettings,
+                         ChatActions& actions) {
     namespace p = palette;
+    const ImVec2 rowStart = ImGui::GetCursorScreenPos();
+    const std::string settings = label(text::kSettings);
+    const float buttonWidth =
+        std::floor(measure(settings, false) + 2.0F * ImGui::GetStyle().FramePadding.x);
+    // The Settings button ends the first row; the status line (or a gap) is beside it.
+    const float beside =
+        offerSettings ? width - buttonWidth - ImGui::GetStyle().ItemSpacing.x : width;
+    if (offerSettings) {
+        ImGui::SetCursorScreenPos(ImVec2(rowStart.x + width - buttonWidth, rowStart.y));
+        actions.openSettings = quietButton(settings, true, buttonWidth);
+        ImGui::SetCursorScreenPos(rowStart);
+    }
     if (!view.status.empty()) {
         if (view.statusTone == Tone::Warning) {
-            drawBox(view.status, width, p::kNotice, true);
+            drawBox(view.status, beside, p::kNotice, true);
         } else {
-            const TextLayout lines = layout(chatview::plainLines(view.status), width);
-            drawText(lines, ImGui::GetCursorScreenPos(), p::kMuted.u32());
-            ImGui::Dummy(ImVec2(width, blockHeight(lines)));
+            const TextLayout lines = layout(chatview::plainLines(view.status), beside);
+            const float height = blockHeight(lines);
+            const float row = offerSettings ? ImGui::GetFrameHeight() : height;
+            drawText(lines,
+                     plus(rowStart, ImVec2(0.0F, std::floor(std::max(0.0F, row - height) * 0.5F))),
+                     p::kMuted.u32());
+            ImGui::Dummy(ImVec2(beside, std::max(row, height)));
         }
+    } else if (offerSettings) {
+        ImGui::Dummy(ImVec2(beside, ImGui::GetFrameHeight()));
     }
     for (const chatview::Banner& banner : view.banners) {
         const bool warning = banner.tone == Tone::Warning;
@@ -681,7 +666,7 @@ void ChatViewUi::drawBottom(const chatview::ChatView& view, ChatActions& actions
     }
 }
 
-ChatActions ChatViewUi::draw(const chatview::ChatView& view) {
+ChatActions ChatViewUi::draw(const chatview::ChatView& view, SettingsPanel* settings) {
     ChatActions actions;
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     const ImGuiStyle& style = ImGui::GetStyle();
@@ -724,7 +709,12 @@ ChatActions ChatViewUi::draw(const chatview::ChatView& view) {
     // all of it, the window itself scrolls.
     drawPanelFrame();
     drawHeader(ImGui::GetContentRegionAvail().x);
-    drawTop(view, ImGui::GetContentRegionAvail().x);
+    if (settings != nullptr && settings->isOpen()) {
+        actions.closeSettings = settings->draw();
+        ImGui::End();
+        return actions;
+    }
+    drawTop(view, ImGui::GetContentRegionAvail().x, settings != nullptr, actions);
     const float bottom = bottomHeight(view);
     const float available = ImGui::GetContentRegionAvail().y;
     const float conversation =

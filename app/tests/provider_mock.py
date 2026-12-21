@@ -501,6 +501,17 @@ class ProviderMockTest(unittest.TestCase):
                 self.assertEqual(run.done["stop_reason"], "end_turn")
         self.assert_clean_requests(mock)
 
+    def test_the_list_of_models(self) -> None:
+        mock, key = self.start_mock(), fake_key()
+        run = self.probe(mock.url, key=key, args=["--list-models"])
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn('"ids":["mock-model-1"]', run.stdout.replace(" ", ""))
+        self.assert_no_key(key, run.stdout, run.stderr, run.log_text())
+        record = mock.wait_record(0, timeout=5.0)
+        self.assertEqual(record["method"], "GET", record)
+        self.assertEqual(record["path"], "/v1/models?limit=100", record)
+        self.assertEqual(record["body_bytes_len"], 0, record)
+
     def test_usage_positions(self) -> None:
         mock = self.start_mock()
         for name in ("usage_start_only", "usage_delta_only", "usage_both"):

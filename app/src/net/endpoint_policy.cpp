@@ -168,8 +168,18 @@ bool isLoopbackTestUrl(std::string_view url) {
 #endif
 }
 
+std::string modelsUrl(const Endpoint& endpoint) {
+    const std::string_view url = endpoint.url;
+    if (url.size() <= kPathSuffix.size() ||
+        url.substr(url.size() - kPathSuffix.size()) != kPathSuffix) {
+        return {};
+    }
+    return std::string(url.substr(0, url.size() - kPathSuffix.size())) + "/v1/models?limit=100";
+}
+
 bool authMayAttach(std::string_view requestUrl, const Endpoint& endpoint) {
-    return !endpoint.url.empty() && requestUrl == endpoint.url;
+    return !endpoint.url.empty() &&
+           (requestUrl == endpoint.url || requestUrl == modelsUrl(endpoint));
 }
 
 }  // namespace curia::net

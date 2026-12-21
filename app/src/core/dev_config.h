@@ -56,6 +56,10 @@ DevConfig loadDevConfig(const platform::GetEnv& getenv);
 // The same reading the process environment.
 DevConfig loadDevConfig();
 
+// The two rules above, also for a key typed in Settings and a model id from the service.
+bool isUsableApiKey(std::string_view value);
+bool isUsableModelId(std::string_view value);
+
 // The message for the chat view when the key or the model is missing or unusable: it names the
 // variables and the rules, never a value. Empty if both are present.
 std::string describeNotConfigured(const DevConfig& config);

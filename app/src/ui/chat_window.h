@@ -2,12 +2,15 @@
 #pragma once
 
 #include <cstddef>
+#include <memory>
 #include <string_view>
 
 #include "chatview/view_model.h"
+#include "core/account.h"
 #include "core/app_controller.h"
 #include "ui/art.h"
 #include "ui/chat_view.h"
+#include "ui/settings_panel.h"
 #include "ui/theme.h"
 
 // The chat window on the UI thread: the controller's observer (it learns what changed), the ImGui
@@ -39,6 +42,12 @@ public:
     bool submit();
     // Sends one of the suggested questions; the text in the input box stays.
     bool submitSuggestion(std::size_t index);
+
+    // Offers the Settings screen for this account (not owned; must outlive the window).
+    void offerSettings(Account& account);
+    void openSettings();
+    // Handles what arrived for the account (call it on the wake-up).
+    void pumpAccount();
     void setDraft(std::string_view text);
     void focusInput() { view_.focusInput(); }
 
@@ -66,7 +75,10 @@ private:
     void copyAnswer(std::size_t entry);
 
     AppController& controller_;
+    FontSet fonts_;
     ChatViewUi view_;
+    Account* account_ = nullptr;
+    std::unique_ptr<SettingsPanel> settings_;
     chatview::WindowFacts facts_;
     chatview::ChatView lastView_;
     bool changed_ = true;

@@ -114,6 +114,16 @@ int runSmoke(const SmokeContext& context) {
     int result = 0;
     std::uint64_t frames = 0;
     {
+        // An account with a made-up list of models; no store and no network.
+        Account::Deps deps;
+        deps.listModels = [](const Account::Key&, const Account::ListDone& done) {
+            done(
+                {{{"mock-model-1", "Mock Model One", "2"}, {"mock-model-2", "Mock Model Two", "1"}},
+                 std::nullopt});
+        };
+        deps.apply = [](const Account::Key&, const std::string&) { return true; };
+        deps.clear = [] {};
+        Account account(std::move(deps));
         ChatWindow chat(controller, context.fonts, art, ChatWindow::Options{});
         // One frame as the window loop draws it: events first (the wake-up event leads to a pump,
         // as in the app), then the view.
@@ -146,9 +156,15 @@ int runSmoke(const SmokeContext& context) {
             return !provider->busy();
         };
 
+        chat.offerSettings(account);
+        if (context.scene == SmokeScene::Settings) {
+            account.connect("sk-ant-FAKE-smoke-only");
+            chat.pumpAccount();
+            chat.openSettings();
+        }
         frame();
         frame();
-        if (context.scene != SmokeScene::Start) {
+        if (context.scene == SmokeScene::Conversation || context.scene == SmokeScene::Notices) {
             // As if the player had clicked Advisor in the game.
             controller.onMessage(
                 UiMessage{makeWatcherEvent(bridge::FrameComplete{canned::firstFrame()})});
@@ -187,7 +203,8 @@ int runSmoke(const SmokeContext& context) {
             (!view.items.empty() || view.emptyState.empty() || !view.banners.empty())) {
             result = fail("the start scene did not show the empty window");
         }
-        if (result == 0 && context.scene != SmokeScene::Start &&
+        if (result == 0 &&
+            (context.scene == SmokeScene::Conversation || context.scene == SmokeScene::Notices) &&
             (transcript.size() < 5 || transcript[1].end != advisor::AnswerEnd::Complete ||
              transcript[2].kind != advisor::EntryKind::Divider ||
              transcript[4].end != advisor::AnswerEnd::Failed || view.items.size() < 5 ||
@@ -200,6 +217,12 @@ int runSmoke(const SmokeContext& context) {
         }
         if (result == 0 && context.scene == SmokeScene::Notices && view.banners.size() != 3) {
             result = fail("the notices scene did not show its three notices");
+        }
+
+        if (result == 0 && context.scene == SmokeScene::Settings &&
+            (account.message() != Account::Message::ConnectedNotSaved ||
+             account.models().size() != 2)) {
+            result = fail("the settings scene did not connect its account");
         }
 
         const std::set<char32_t> missing = missingGlyphs(context.fonts, shownTexts(view));

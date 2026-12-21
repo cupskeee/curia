@@ -8,7 +8,8 @@
 #      CURLSSLOPT_REVOKE_BEST_EFFORT is fine.
 #   3. calls of reveal() on a SecretString outside the transport: only app/src/core/secret.*,
 #      app/src/core/redact.*, app/src/http/http_client.* (the one site that builds the header line),
-#      app/src/providers/anthropic_* and app/tests/ may read the bytes.
+#      app/src/providers/anthropic_*, app/src/platform/mac/secret_store_mac.cpp (which hands them to the Keychain) and
+#      app/tests/ may read the bytes.
 #   4. the development environment variables (CURIA_ANTHROPIC..., CURIA_MODEL, CURIA_LOG_CONTENT, CURIA_TRANSCRIPT_DIR) and any getenv/getEnv of a
 #      CURIA_ name outside app/src/core/dev_config.cpp and app/tests/: one reader, one place that validates.
 # Comments are NOT exempt from any rule (a model ID or a variable name in a string literal is the thing to avoid,
@@ -55,7 +56,7 @@ check "forbidden libcurl option (verbose/debug/trace output or weakened TLS)" \
 
 check "reveal() outside the allowlist (core/secret.*, core/redact.*, http/http_client.*, providers/anthropic_*, tests/)" \
   '(^|[^A-Za-z0-9_])reveal[[:space:]]*\(' \
-  '^app/src/core/secret\.|^app/src/core/redact\.|^app/src/http/http_client\.(h|cpp):|^app/src/providers/anthropic_|^app/tests/'
+  '^app/src/core/secret\.|^app/src/core/redact\.|^app/src/http/http_client\.(h|cpp):|^app/src/providers/anthropic_|^app/src/platform/mac/secret_store_mac\.cpp:|^app/tests/'
 
 check "CURIA_ environment variable outside app/src/core/dev_config.cpp (and app/tests/)" \
   'get[Ee]nv[[:space:]]*\([[:space:]]*"CURIA_|"[^"]*CURIA_(ANTHROPIC|MODEL|LOG_CONTENT|TRANSCRIPT_DIR)' \

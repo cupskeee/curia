@@ -67,6 +67,11 @@ TEST_CASE("endpoint: authMayAttach is an exact comparison") {
     CHECK_FALSE(curia::net::authMayAttach("https://API.anthropic.com/v1/messages", endpoint));
     CHECK_FALSE(
         curia::net::authMayAttach("https://api.anthropic.com.evil.test/v1/messages", endpoint));
+    // The list of models on the same service, in exactly one form.
+    CHECK((curia::net::modelsUrl(endpoint) == "https://api.anthropic.com/v1/models?limit=100"));
+    CHECK(curia::net::authMayAttach(curia::net::modelsUrl(endpoint), endpoint));
+    CHECK_FALSE(curia::net::authMayAttach("https://api.anthropic.com/v1/models?limit=1", endpoint));
+    CHECK(curia::net::modelsUrl(Endpoint{}).empty());
     CHECK_FALSE(curia::net::authMayAttach("", endpoint));
     CHECK_FALSE(curia::net::authMayAttach("https://api.anthropic.com/v1/messages", Endpoint{}));
     CHECK_FALSE(curia::net::authMayAttach("", Endpoint{}));
