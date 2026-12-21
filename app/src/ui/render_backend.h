@@ -5,6 +5,8 @@
 #include <memory>
 #include <string>
 
+#include "ui/art.h"
+
 struct SDL_Window;
 union SDL_Event;
 
@@ -28,6 +30,8 @@ public:
     // presented (the smoke test's --screenshot). False until a frame was saved.
     virtual void captureNextFrame(std::string path) = 0;
     virtual bool captureSaved() const = 0;
+    // Makes a texture of PNG bytes (after init()); not loaded on failure. Freed by shutdown().
+    virtual Picture loadPicture(const EmbeddedBytes& png) = 0;
     virtual void shutdown() = 0;
     virtual std::string rendererName() const = 0;
 };

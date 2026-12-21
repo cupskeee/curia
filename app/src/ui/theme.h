@@ -5,9 +5,9 @@
 
 #include <cstdint>
 
-// The look of the chat window (FR-OVL-3): parchment, dark-brown ink, a deep red accent, the bundled
-// book face, rounded but restrained frames. One place for every colour and size, so the contrast
-// figures in docs/architecture.md stay true.
+// The look of the chat window (FR-OVL-3): a dark royal court, with a near-black panel, ivory ink,
+// thin aged-gold lines, crimson buttons and the bundled book face. One place for every colour and
+// size, so the contrast figures in docs/architecture.md stay true.
 namespace curia::ui {
 
 // The size of the letters: the em of the text, in logical pixels before the display's content
@@ -53,31 +53,32 @@ struct Rgb {
 };
 
 // The palette. Contrast of the text colours (WCAG 2 ratios, computed from these values):
-//   ink on parchment 11.2, on an answer 12.6, on a question 9.7, on the input 13.4, on a notice
-//   10.0, on an information 10.5; muted ink on parchment 6.2, on an answer 7.0, on the input 7.4,
-//   on a question 5.3, on an information 5.8; the error colour on an answer 8.4; the accent
-//   (labels, the bar of a warning) on parchment 8.5, on a notice 7.5; button text on the accent
-//   9.5 (hovered 7.5, pressed 12.1); a disabled button's text 6.5; muted ink on a notice 5.5.
-//   Not text (WCAG 1.4.11 asks for 3): the frame of the input box 3.6 against the parchment and
-//   4.3 against the input.
+//   ink on the panel 14.2, on an answer 12.2, on a question 10.2, on the input 15.1, on a notice
+//   10.8, on an information 11.1; muted ink on the panel 7.8, on an answer 6.7, on the input 8.3,
+//   on a question 5.6, on an information 6.1, on a notice 6.0; the error colour on an answer 7.2;
+//   gold (labels, the title) on the panel 8.1, on an answer 7.0, the bar of a warning on a notice
+//   6.2; button text on the accent 8.9 (hovered 6.7, pressed 11.3); a disabled button's text 4.9.
+//   Not text (WCAG 1.4.11 asks for 3): the frame of the input box 5.5 against the panel and 5.8
+//   against the input.
 namespace palette {
-inline constexpr Rgb kParchment{0xF2, 0xE8, 0xCF};  // the window
-inline constexpr Rgb kAnswer{0xFB, 0xF5, 0xE6};     // an answer's card
-inline constexpr Rgb kQuestion{0xE8, 0xD7, 0xB0};   // a question's card
-inline constexpr Rgb kInput{0xFF, 0xFC, 0xF3};      // the input box
-inline constexpr Rgb kNotice{0xF0, 0xD9, 0xB5};     // a warning notice
-inline constexpr Rgb kInfo{0xE9, 0xE1, 0xC9};       // an informational notice
-inline constexpr Rgb kInk{0x3B, 0x2A, 0x1A};        // body text
-inline constexpr Rgb kMuted{0x6A, 0x4F, 0x33};      // status, hints, notes
-inline constexpr Rgb kAccent{0x7A, 0x1F, 0x1A};     // buttons, labels
-inline constexpr Rgb kAccentHover{0x92, 0x2A, 0x22};
+inline constexpr Rgb kPanel{0x14, 0x16, 0x1C};     // the window
+inline constexpr Rgb kAnswer{0x21, 0x24, 0x2D};    // an answer's card
+inline constexpr Rgb kQuestion{0x2A, 0x31, 0x42};  // a question's card
+inline constexpr Rgb kInput{0x0D, 0x0F, 0x14};     // the input box
+inline constexpr Rgb kNotice{0x3A, 0x2A, 0x16};    // a warning notice
+inline constexpr Rgb kInfo{0x22, 0x2C, 0x36};      // an informational notice
+inline constexpr Rgb kInk{0xEF, 0xE3, 0xC8};       // body text
+inline constexpr Rgb kMuted{0xB8, 0xA9, 0x8A};     // status, hints, notes
+inline constexpr Rgb kGold{0xD0, 0xA8, 0x5C};      // labels, the title, the bar of a warning
+inline constexpr Rgb kAccent{0x7A, 0x1F, 0x1A};    // buttons, the title's plaque
+inline constexpr Rgb kAccentHover{0x92, 0x32, 0x2A};
 inline constexpr Rgb kAccentActive{0x5E, 0x16, 0x12};
-inline constexpr Rgb kOnAccent{0xFB, 0xF5, 0xE6};  // button text
-inline constexpr Rgb kError{0x8B, 0x1E, 0x16};     // an error note
-inline constexpr Rgb kRule{0xA8, 0x8B, 0x5E};      // divider lines, card edges
-inline constexpr Rgb kFrame{0x8F, 0x73, 0x50};     // the frame of the input box and buttons
-inline constexpr Rgb kDisabled{0xD6, 0xC6, 0xA4};  // a disabled button
-inline constexpr Rgb kDisabledText{0x4A, 0x3A, 0x28};
+inline constexpr Rgb kOnAccent{0xF8, 0xED, 0xD3};  // button text
+inline constexpr Rgb kError{0xF2, 0x9A, 0x8C};     // an error note
+inline constexpr Rgb kRule{0x6E, 0x5C, 0x3A};      // divider lines, card edges, the panel's frame
+inline constexpr Rgb kFrame{0xA8, 0x89, 0x4E};     // the frame of the input box and buttons
+inline constexpr Rgb kDisabled{0x2B, 0x2A, 0x2B};  // a disabled button
+inline constexpr Rgb kDisabledText{0xA3, 0x96, 0x7F};
 }  // namespace palette
 
 }  // namespace curia::ui

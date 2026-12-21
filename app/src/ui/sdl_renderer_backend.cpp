@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "ui/render_backend.h"
 
@@ -74,7 +75,30 @@ public:
         clear_ = {r, g, b, a};
     }
 
+    Picture loadPicture(const EmbeddedBytes& png) override {
+        Picture picture;
+        SDL_IOStream* stream = SDL_IOFromConstMem(png.data, png.size);
+        SDL_Surface* surface = stream != nullptr ? SDL_LoadPNG_IO(stream, true) : nullptr;
+        SDL_Texture* texture =
+            surface != nullptr ? SDL_CreateTextureFromSurface(renderer_, surface) : nullptr;
+        if (texture == nullptr) {
+            std::fprintf(stderr, "loading a picture failed: %s\n", SDL_GetError());
+        } else {
+            textures_.push_back(texture);
+            SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_LINEAR);
+            // imgui_impl_sdlrenderer3 takes the SDL_Texture* as the texture id.
+            picture.id = static_cast<ImTextureID>(reinterpret_cast<std::uintptr_t>(texture));
+            picture.aspect = static_cast<float>(surface->w) / static_cast<float>(surface->h);
+        }
+        SDL_DestroySurface(surface);
+        return picture;
+    }
+
     void shutdown() override {
+        for (SDL_Texture* texture : textures_) {
+            SDL_DestroyTexture(texture);
+        }
+        textures_.clear();
         if (initialised_) {
             ImGui_ImplSDLRenderer3_Shutdown();
             ImGui_ImplSDL3_Shutdown();
@@ -111,6 +135,7 @@ private:
     }
 
     SDL_Renderer* renderer_ = nullptr;
+    std::vector<SDL_Texture*> textures_;
     std::string capturePath_;
     bool captureSaved_ = false;
     std::array<std::uint8_t, 4> clear_ = {24, 20, 16, 255};

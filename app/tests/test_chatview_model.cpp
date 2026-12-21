@@ -471,3 +471,23 @@ TEST_CASE("canned conversation: the smoke script plays through the real controll
     rig.finish();
     CHECK((rig.controller.session().state() == ChatState::Error));
 }
+
+TEST_CASE("view model: suggested questions wait for the realm and rest while one is asked") {
+    Rig rig({answer({"One. ", "Two."})});
+    CHECK(rig.view().suggestions.empty());  // nothing read from the game yet
+    rig.frame(canned::firstFrame());
+    ChatView view = rig.view();
+    REQUIRE(view.suggestions.size() == text::kSuggestions.size());
+    CHECK((view.suggestions.front() == text::kSuggestions.front()));
+    CHECK(view.canSuggest);
+
+    REQUIRE((rig.controller.onUserAsk(view.suggestions.front()) == advisor::AskOutcome::Started));
+    view = rig.view();
+    CHECK(view.suggestions.size() == text::kSuggestions.size());  // still there: nothing jumps
+    CHECK_FALSE(view.canSuggest);
+    rig.finish();
+    CHECK(rig.view().canSuggest);
+
+    rig.controller.setNotConfigured("Not set up.");
+    CHECK(rig.view().suggestions.empty());
+}

@@ -97,6 +97,11 @@ int runSmoke(const SmokeContext& context) {
         return fail("font_metrics=unread (the bundled face's size per em is unknown)");
     }
 
+    const ViewArt art = loadArt(backend);
+    if (!art.advisor.loaded() || !art.crest.loaded()) {
+        return fail("art=missing (a bundled picture did not load)");
+    }
+
     SdlWake wake(context.wakeEvent);
     AppController::Options options;
     options.wake = wake.function();
@@ -109,7 +114,7 @@ int runSmoke(const SmokeContext& context) {
     int result = 0;
     std::uint64_t frames = 0;
     {
-        ChatWindow chat(controller, context.fonts, ChatWindow::Options{});
+        ChatWindow chat(controller, context.fonts, art, ChatWindow::Options{});
         // One frame as the window loop draws it: events first (the wake-up event leads to a pump,
         // as in the app), then the view.
         auto frame = [&] {

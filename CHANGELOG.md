@@ -11,6 +11,8 @@ at `0.y.z` and anything may change between minor versions.
 
 ### Added
 
+- Suggested questions to click above the input box ("Is my heir safe?", "Who might rebel?", "Can I
+  afford a war?").
 - The chat window: running `curia` with no mode flag opens a window where you ask your advisor
   questions and read the answers as they arrive. It shows the date of what the advisor can see
   (before the first update from the game, what to do in the middle of the window), notices (the
@@ -44,7 +46,9 @@ at `0.y.z` and anything may change between minor versions.
   seconds on Linux) and says so.
 - `tools/ci/release_blockers.sh` lists the spike and development parts that must be removed before
   a release; CI runs it as a warning.
-- A parchment look with a bundled font, Gentium Book Plus 6.200 by SIL International (SIL Open
+- A dark royal-court look: near-black panel, gold lines, crimson buttons, a crown over the title and
+  the advisor's portrait beside each answer; an app icon on macOS, and
+  its simple form in the menu bar; a bundled font, Gentium Book Plus 6.200 by SIL International (SIL Open
   Font License 1.1), embedded unmodified in the app; its licence is in the generated third-party
   notices.
 - `curia --smoke` draws a canned conversation (no network, no key, no game) and checks that the

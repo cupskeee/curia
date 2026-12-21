@@ -6,6 +6,7 @@
 
 #include "chatview/view_model.h"
 #include "core/app_controller.h"
+#include "ui/art.h"
 #include "ui/chat_view.h"
 #include "ui/theme.h"
 
@@ -24,7 +25,7 @@ public:
         bool ck3FolderInDocuments = true;
     };
 
-    ChatWindow(AppController& controller, FontSet fonts, Options options);
+    ChatWindow(AppController& controller, FontSet fonts, ViewArt art, Options options);
     ~ChatWindow() override;
     ChatWindow(const ChatWindow&) = delete;
     ChatWindow& operator=(const ChatWindow&) = delete;
@@ -36,6 +37,8 @@ public:
     // Sends the text in the input box as a question (Enter and Send do this). True if it was
     // accepted; the box is emptied then.
     bool submit();
+    // Sends one of the suggested questions; the text in the input box stays.
+    bool submitSuggestion(std::size_t index);
     void setDraft(std::string_view text);
     void focusInput() { view_.focusInput(); }
 

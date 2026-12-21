@@ -170,6 +170,21 @@ if(CURIA_BUILD_APP)
     # with its bytes, rebuilt when the TTF changes, so the executable needs no file at run time.
     set(CURIA_FONT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/resources/fonts)
     set(CURIA_EMBEDDED_FONTS)
+    # The two pictures of the chat window (app/resources/art/README.md), embedded the same way.
+    set(CURIA_EMBEDDED_ART)
+    foreach(picture IN ITEMS Advisor Crest)
+        string(TOLOWER ${picture} picture_name)
+        set(art_file ${CMAKE_CURRENT_SOURCE_DIR}/resources/art/${picture_name}.png)
+        set(art_source ${CMAKE_CURRENT_BINARY_DIR}/generated/embedded/art_${picture_name}.cpp)
+        add_custom_command(OUTPUT ${art_source}
+            COMMAND ${CMAKE_COMMAND} -DINPUT=${art_file} -DOUTPUT=${art_source}
+                    -DFUNCTION=curia::ui::bundled${picture}Image -DHEADER=ui/art.h
+                    -P ${PROJECT_SOURCE_DIR}/cmake/EmbedFile.cmake
+            DEPENDS ${art_file} ${PROJECT_SOURCE_DIR}/cmake/EmbedFile.cmake
+            COMMENT "Embedding ${picture_name}.png"
+            VERBATIM)
+        list(APPEND CURIA_EMBEDDED_ART ${art_source})
+    endforeach()
     foreach(face IN ITEMS Regular Bold)
         set(font_file ${CURIA_FONT_DIR}/GentiumBookPlus-${face}.ttf)
         set(font_source ${CMAKE_CURRENT_BINARY_DIR}/generated/embedded/gentium_book_plus_${face}.cpp)
@@ -186,6 +201,7 @@ if(CURIA_BUILD_APP)
     add_executable(curia
         src/main.cpp
         src/app.cpp
+        src/ui/art.cpp
         src/ui/chat_view.cpp
         src/ui/chat_window.cpp
         src/ui/overlay_plain.cpp
@@ -193,7 +209,8 @@ if(CURIA_BUILD_APP)
         src/ui/smoke_run.cpp
         src/ui/theme.cpp
         src/ui/tray.cpp
-        ${CURIA_EMBEDDED_FONTS})
+        ${CURIA_EMBEDDED_FONTS}
+        ${CURIA_EMBEDDED_ART})
     target_link_libraries(curia PRIVATE curia_core curia_headless SDL3::SDL3 imgui::imgui)
     if(APPLE)
         # The overlay panel and the Carbon hot key (Objective-C++, ARC).
@@ -215,21 +232,26 @@ if(CURIA_BUILD_APP)
         # Info.plist.in or a deleted or damaged bundle is rebuilt by the next build.
         set(CURIA_APP_BUNDLE ${CMAKE_CURRENT_BINARY_DIR}/Curia.app)
         set(CURIA_APP_PLIST ${CMAKE_CURRENT_BINARY_DIR}/generated/Curia-Info.plist)
+        set(CURIA_APP_ICON ${CMAKE_CURRENT_SOURCE_DIR}/resources/macos/Curia.icns)
         configure_file(resources/macos/Info.plist.in ${CURIA_APP_PLIST} @ONLY)
         add_custom_command(
             OUTPUT ${CURIA_APP_BUNDLE}/Contents/MacOS/curia
                    ${CURIA_APP_BUNDLE}/Contents/Info.plist
+                   ${CURIA_APP_BUNDLE}/Contents/Resources/Curia.icns
                    ${CURIA_APP_BUNDLE}/Contents/_CodeSignature/CodeResources
             COMMAND ${CMAKE_COMMAND} -E make_directory ${CURIA_APP_BUNDLE}/Contents/MacOS
+            COMMAND ${CMAKE_COMMAND} -E make_directory ${CURIA_APP_BUNDLE}/Contents/Resources
+            COMMAND ${CMAKE_COMMAND} -E copy ${CURIA_APP_ICON} ${CURIA_APP_BUNDLE}/Contents/Resources/Curia.icns
             COMMAND ${CMAKE_COMMAND} -E copy $<TARGET_FILE:curia> ${CURIA_APP_BUNDLE}/Contents/MacOS/curia
             COMMAND ${CMAKE_COMMAND} -E copy ${CURIA_APP_PLIST} ${CURIA_APP_BUNDLE}/Contents/Info.plist
             COMMAND codesign --force --sign - ${CURIA_APP_BUNDLE}
-            DEPENDS curia ${CURIA_APP_PLIST}
+            DEPENDS curia ${CURIA_APP_PLIST} ${CURIA_APP_ICON}
             COMMENT "Assembling and ad-hoc signing Curia.app"
             VERBATIM)
         add_custom_target(curia_app ALL
             DEPENDS ${CURIA_APP_BUNDLE}/Contents/MacOS/curia
                     ${CURIA_APP_BUNDLE}/Contents/Info.plist
+                    ${CURIA_APP_BUNDLE}/Contents/Resources/Curia.icns
                     ${CURIA_APP_BUNDLE}/Contents/_CodeSignature/CodeResources)
     endif()
 

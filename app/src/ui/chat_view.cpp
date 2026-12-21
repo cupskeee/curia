@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
+#include <string>
 #include <utility>
 
 #include "chatview/view_text.h"
@@ -40,6 +41,14 @@ constexpr float kMaxColumnEm = 29.0F;
 constexpr float kEmptyStateEm = 18.0F;
 // The conversation keeps at least this many lines of height, however many notices there are.
 constexpr float kMinConversationLines = 2.0F;
+// The title over the conversation, in ems; it is left out in a window lower than kHeaderMinEm.
+constexpr float kHeaderMinEm = 40.0F;
+constexpr float kCrestWidthEm = 15.0F;
+constexpr float kPlaqueHeightEm = 2.0F;
+constexpr float kTitleScale = 1.25F;
+// The advisor's portrait beside an answer, in ems, and the least row width that has room for it.
+constexpr float kPortraitEm = 3.2F;
+constexpr float kPortraitMinRowEm = 26.0F;
 
 ImVec2 plus(ImVec2 a, ImVec2 b) {
     return {a.x + b.x, a.y + b.y};
@@ -72,21 +81,22 @@ bool accentButton(const std::string& caption, bool enabled, ImVec2 size) {
     return pressed && enabled;
 }
 
-// A quieter button (Copy): the answer's own background, ink text, a thin border.
-bool quietButton(const std::string& caption) {
+// A quieter button (Copy, a suggested question): the answer's own background, ink text, a thin
+// border. `width` 0 = as wide as its text needs.
+bool quietButton(const std::string& caption, bool enabled = true, float width = 0.0F) {
     namespace p = palette;
-    ImGui::PushStyleColor(ImGuiCol_Text, p::kInk.vec4());
+    ImGui::PushStyleColor(ImGuiCol_Text, enabled ? p::kInk.vec4() : p::kDisabledText.vec4());
     ImGui::PushStyleColor(ImGuiCol_Button, p::kAnswer.vec4());
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, p::kQuestion.vec4());
     ImGui::PushStyleColor(ImGuiCol_ButtonActive, p::kRule.vec4(0.6F));
-    const bool pressed = ImGui::Button(caption.c_str());
+    const bool pressed = ImGui::Button(caption.c_str(), ImVec2(width, 0.0F));
     ImGui::PopStyleColor(4);
     return pressed;
 }
 
 }  // namespace
 
-ChatViewUi::ChatViewUi(FontSet fonts) : fonts_(fonts) {}
+ChatViewUi::ChatViewUi(FontSet fonts, ViewArt art) : fonts_(fonts), art_(art) {}
 
 void ChatViewUi::replaceDraft(std::string text) {
     draft_ = std::move(text);
@@ -191,10 +201,10 @@ void ChatViewUi::drawBox(const std::string& value, float width, Rgb background,
     ImDrawList* list = ImGui::GetWindowDrawList();
     list->AddRectFilled(pos, max, background.u32(), rounding);
     if (warning) {
-        // The left edge of the same rounded box in the accent colour, so the bar follows its
+        // The left edge of the same rounded box in gold, so the bar follows its
         // corners: a warning is told from an information by more than a shade.
         list->PushClipRect(pos, ImVec2(pos.x + metrics.bar, max.y), true);
-        list->AddRectFilled(pos, max, p::kAccent.u32(), rounding);
+        list->AddRectFilled(pos, max, p::kGold.u32(), rounding);
         list->PopClipRect();
     }
     drawText(lines, plus(pos, ImVec2(metrics.pad.x + metrics.bar, metrics.pad.y)), p::kInk.u32());
@@ -207,7 +217,69 @@ void ChatViewUi::drawPulse(ImVec2 centre) const {
     const float pulse = 0.5F + 0.5F * static_cast<float>(std::sin(phase * 2.0 * 3.14159265));
     const auto alpha = static_cast<std::uint8_t>(90.0F + 165.0F * pulse);
     const float radius = std::floor(ImGui::GetFontSize() * 0.2F);
-    ImGui::GetWindowDrawList()->AddCircleFilled(centre, radius, p::kAccent.u32(alpha));
+    ImGui::GetWindowDrawList()->AddCircleFilled(centre, radius, p::kGold.u32(alpha));
+}
+
+void ChatViewUi::drawPanelFrame() const {
+    namespace p = palette;
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    ImDrawList* list = ImGui::GetBackgroundDrawList();
+    const float outer = std::floor(em() * 0.25F) + 0.5F;
+    const float inner = std::floor(em() * 0.5F) + 0.5F;
+    const ImVec2 min = viewport->Pos;
+    const ImVec2 max = plus(viewport->Pos, viewport->Size);
+    list->AddRect(ImVec2(min.x + outer, min.y + outer), ImVec2(max.x - outer, max.y - outer),
+                  p::kFrame.u32(), 0.0F, 0, 1.0F);
+    list->AddRect(ImVec2(min.x + inner, min.y + inner), ImVec2(max.x - inner, max.y - inner),
+                  p::kRule.u32(), 0.0F, 0, 1.0F);
+    // A small gold lozenge on each corner of the inner line.
+    const float half = std::floor(em() * 0.3F);
+    for (const float x : {min.x + inner, max.x - inner}) {
+        for (const float y : {min.y + inner, max.y - inner}) {
+            list->AddQuadFilled(ImVec2(x, y - half), ImVec2(x + half, y), ImVec2(x, y + half),
+                                ImVec2(x - half, y), p::kFrame.u32());
+        }
+    }
+}
+
+void ChatViewUi::drawHeader(float width) const {
+    namespace p = palette;
+    if (ImGui::GetMainViewport()->Size.y < em() * kHeaderMinEm) {
+        return;
+    }
+    ImDrawList* list = ImGui::GetWindowDrawList();
+    const ImVec2 pos = ImGui::GetCursorScreenPos();
+    const float centre = pos.x + std::floor(width * 0.5F);
+    float top = pos.y;
+    if (art_.crest.loaded()) {
+        const float crestWidth = std::min(width, std::floor(em() * kCrestWidthEm));
+        const float crestHeight = std::floor(crestWidth / art_.crest.aspect);
+        const ImVec2 min(centre - std::floor(crestWidth * 0.5F), top);
+        list->AddImage(art_.crest.id, min, plus(min, ImVec2(crestWidth, crestHeight)));
+        top += crestHeight + std::floor(em() * 0.15F);
+    }
+    // The title on a crimson plaque with cut corners.
+    const float size = std::floor(ImGui::GetFontSize() * kTitleScale);
+    const std::string title = label(text::kTitle);
+    const float textWidth =
+        fonts_.bold->CalcTextSizeA(size, FLT_MAX, 0.0F, title.data(), title.data() + title.size())
+            .x;
+    const float height = std::floor(em() * kPlaqueHeightEm);
+    const float half = std::floor(textWidth * 0.5F + em() * 2.0F);
+    const float cut = std::floor(em() * 0.5F);
+    const ImVec2 corners[] = {
+        ImVec2(centre - half + cut, top),          ImVec2(centre + half - cut, top),
+        ImVec2(centre + half, top + cut),          ImVec2(centre + half, top + height - cut),
+        ImVec2(centre + half - cut, top + height), ImVec2(centre - half + cut, top + height),
+        ImVec2(centre - half, top + height - cut), ImVec2(centre - half, top + cut),
+    };
+    list->AddConvexPolyFilled(corners, IM_ARRAYSIZE(corners), p::kAccent.u32());
+    list->AddPolyline(corners, IM_ARRAYSIZE(corners), p::kFrame.u32(), ImDrawFlags_Closed, 1.0F);
+    list->AddText(
+        fonts_.bold, size,
+        ImVec2(std::floor(centre - textWidth * 0.5F), top + std::floor((height - size) * 0.5F)),
+        p::kOnAccent.u32(), title.c_str());
+    ImGui::Dummy(ImVec2(width, top + height - pos.y));
 }
 
 void ChatViewUi::drawTop(const chatview::ChatView& view, float width) {
@@ -258,7 +330,12 @@ void ChatViewUi::drawAnswer(const ViewItem& item, ChatActions& actions) {
     namespace p = palette;
     const ImGuiStyle& style = ImGui::GetStyle();
     const float size = ImGui::GetFontSize();
-    const float avail = ImGui::GetContentRegionAvail().x;
+    const float row = ImGui::GetContentRegionAvail().x;
+    // The portrait has a column of its own to the left of the card, where the row is wide enough.
+    const float portrait = std::floor(em() * kPortraitEm);
+    const bool showPortrait = art_.advisor.loaded() && row >= em() * kPortraitMinRowEm;
+    const float indent = showPortrait ? portrait + std::floor(em() * 0.7F) : 0.0F;
+    const float avail = row - indent;
     const ImVec2 pad(std::floor(size * 0.7F), std::floor(size * 0.5F));
     const float inner = avail - 2.0F * pad.x;
     const float gap = std::floor(size * 0.35F);
@@ -289,16 +366,25 @@ void ChatViewUi::drawAnswer(const ViewItem& item, ChatActions& actions) {
         contentHeight += gap + ImGui::GetFrameHeight();
     }
     const float labelHeight = lineHeight();
-    const float cardHeight = contentHeight + 2.0F * pad.y;
-    const ImVec2 pos = ImGui::GetCursorScreenPos();
+    const float cardHeight = std::max(contentHeight + 2.0F * pad.y, showPortrait ? portrait : 0.0F);
+    const ImVec2 start = ImGui::GetCursorScreenPos();
+    const ImVec2 pos(start.x + indent, start.y);
     ImDrawList* list = ImGui::GetWindowDrawList();
 
+    if (showPortrait) {
+        const ImVec2 min(start.x, start.y + labelHeight);
+        const ImVec2 max = plus(min, ImVec2(portrait, portrait));
+        const float radius = portrait * 0.5F;
+        list->AddImageRounded(art_.advisor.id, min, max, ImVec2(0.0F, 0.0F), ImVec2(1.0F, 1.0F),
+                              IM_COL32_WHITE, radius);
+        list->AddCircle(plus(min, ImVec2(radius, radius)), radius, p::kFrame.u32(), 0, 1.5F);
+    }
     const std::string advisor = label(text::kAdvisor);
-    list->AddText(fonts_.bold, size, pos, p::kAccent.u32(), advisor.c_str());
+    list->AddText(fonts_.bold, size, pos, p::kGold.u32(), advisor.c_str());
     const ImVec2 cardMin(pos.x, pos.y + labelHeight);
     const ImVec2 cardMax = plus(cardMin, ImVec2(avail, cardHeight));
     list->AddRectFilled(cardMin, cardMax, p::kAnswer.u32(), style.ChildRounding);
-    list->AddRect(cardMin, cardMax, p::kRule.u32(110), style.ChildRounding);
+    list->AddRect(cardMin, cardMax, p::kRule.u32(), style.ChildRounding);
 
     ImVec2 cursor = plus(cardMin, pad);
     const float radius = std::floor(size * 0.2F);
@@ -351,8 +437,8 @@ void ChatViewUi::drawAnswer(const ViewItem& item, ChatActions& actions) {
         ImGui::PopID();
     }
     // One item over the whole row, so the conversation knows its height.
-    ImGui::SetCursorScreenPos(pos);
-    ImGui::Dummy(ImVec2(avail, labelHeight + cardHeight));
+    ImGui::SetCursorScreenPos(start);
+    ImGui::Dummy(ImVec2(row, labelHeight + cardHeight));
 }
 
 void ChatViewUi::drawDivider(const ViewItem& item) {
@@ -464,19 +550,72 @@ void ChatViewUi::drawConversation(const chatview::ChatView& view, float height,
     ImGui::EndChild();
 }
 
+namespace {
+
+float suggestionWidth(float textWidth) {
+    return std::floor(textWidth + 2.0F * ImGui::GetStyle().FramePadding.x);
+}
+
+}  // namespace
+
+std::size_t ChatViewUi::suggestionsThatFit(const chatview::ChatView& view, float width) const {
+    float used = 0;
+    std::size_t count = 0;
+    for (const std::string& suggestion : view.suggestions) {
+        used += suggestionWidth(measure(suggestion, false)) +
+                (count > 0 ? ImGui::GetStyle().ItemSpacing.x : 0.0F);
+        if (used > width) {
+            break;
+        }
+        ++count;
+    }
+    return count;
+}
+
+void ChatViewUi::drawSuggestions(const chatview::ChatView& view, float width,
+                                 ChatActions& actions) const {
+    const std::size_t count = suggestionsThatFit(view, width);
+    if (count == 0) {
+        return;
+    }
+    const float spacing = ImGui::GetStyle().ItemSpacing.x;
+    float total = spacing * static_cast<float>(count - 1);
+    for (std::size_t i = 0; i < count; ++i) {
+        total += suggestionWidth(measure(view.suggestions[i], false));
+    }
+    // The width left over is shared out, so that the row ends where the input's row ends.
+    const float extra = std::floor((width - total) / static_cast<float>(count));
+    ImGui::BeginDisabled(!view.canSuggest);
+    for (std::size_t i = 0; i < count; ++i) {
+        if (i > 0) {
+            ImGui::SameLine();
+        }
+        const std::string& suggestion = view.suggestions[i];
+        if (quietButton(suggestion + "###suggestion" + std::to_string(i), view.canSuggest,
+                        suggestionWidth(measure(suggestion, false)) + extra)) {
+            actions.suggestion = i;
+        }
+    }
+    ImGui::EndDisabled();
+}
+
 float ChatViewUi::bottomHeight(const chatview::ChatView& view) const {
     const ImGuiStyle& style = ImGui::GetStyle();
     const float width = ImGui::GetContentRegionAvail().x;
     const TextLayout reminder = layout(view.pauseReminder, width);
     const float input =
         std::floor(ImGui::GetFontSize() * kInputLines) + 2.0F * style.FramePadding.y;
-    return blockHeight(reminder) + style.ItemSpacing.y + input;
+    const float suggestions =
+        suggestionsThatFit(view, width) > 0 ? ImGui::GetFrameHeight() + style.ItemSpacing.y : 0.0F;
+    return suggestions + blockHeight(reminder) + style.ItemSpacing.y + input;
 }
 
 void ChatViewUi::drawBottom(const chatview::ChatView& view, ChatActions& actions) {
     namespace p = palette;
     const ImGuiStyle& style = ImGui::GetStyle();
     const float width = ImGui::GetContentRegionAvail().x;
+
+    drawSuggestions(view, width, actions);
 
     // The pause reminder (FR-OVL-10), right above the box the player types into; its lead in bold
     // ink stands out from the other muted notes.
@@ -546,7 +685,7 @@ ChatActions ChatViewUi::draw(const chatview::ChatView& view) {
     ChatActions actions;
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
     const ImGuiStyle& style = ImGui::GetStyle();
-    // A centred column in a wide window (the parchment of the clear colour fills the sides).
+    // A centred column in a wide window (the clear colour fills the sides).
     const float column =
         std::min(viewport->WorkSize.x,
                  std::floor(ImGui::GetFontSize() * kMaxColumnEm) + 2.0F * style.WindowPadding.x);
@@ -583,6 +722,8 @@ ChatActions ChatViewUi::draw(const chatview::ChatView& view) {
     // The status line and the notices take the height their text needs (they never scroll on
     // their own); the conversation gets the rest, at least a few lines. In a window too short for
     // all of it, the window itself scrolls.
+    drawPanelFrame();
+    drawHeader(ImGui::GetContentRegionAvail().x);
     drawTop(view, ImGui::GetContentRegionAvail().x);
     const float bottom = bottomHeight(view);
     const float available = ImGui::GetContentRegionAvail().y;

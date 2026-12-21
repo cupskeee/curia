@@ -28,6 +28,7 @@
 #include "core/ui_pacing.h"
 #include "headless/headless_modes.h"
 #include "platform/platform.h"
+#include "ui/art.h"
 #include "ui/chat_window.h"
 #include "ui/hotkey.h"
 #include "ui/overlay.h"
@@ -492,7 +493,8 @@ int runWindow(const CliOptions& options, WindowSetup& setup, ui::Overlay& overla
     ui::ChatWindow::Options windowOptions;
     windowOptions.gameFolderFound = idleMode || !setup.logPath.path.empty();
     windowOptions.ck3FolderInDocuments = setup.ck3FolderInDocuments;
-    auto chat = std::make_unique<ui::ChatWindow>(*controller, fonts, windowOptions);
+    auto chat =
+        std::make_unique<ui::ChatWindow>(*controller, fonts, ui::loadArt(backend), windowOptions);
     if (setup.log != nullptr) {
         setup.log->log(AppLog::Level::Info, "window_start",
                        {{"pid", setup.platform != nullptr ? setup.platform->processId() : 0LL},
@@ -650,7 +652,7 @@ int runApp(const CliOptions& options) {
         SDL_Quit();
         return 1;
     }
-    const ui::Rgb clear = ui::palette::kParchment;
+    const ui::Rgb clear = ui::palette::kPanel;
     backend->setClearColor(clear.r, clear.g, clear.b, 255);
 
     int exitCode = 0;

@@ -7,11 +7,12 @@
 
 #include "advisor/transcript.h"
 #include "chatview/answer_text.h"
+#include "chatview/view_text.h"
 
 namespace curia::ui {
 
-ChatWindow::ChatWindow(AppController& controller, FontSet fonts, Options options)
-    : controller_(controller), view_(fonts) {
+ChatWindow::ChatWindow(AppController& controller, FontSet fonts, ViewArt art, Options options)
+    : controller_(controller), view_(fonts, art) {
     facts_.gameFolderFound = options.gameFolderFound;
     facts_.ck3FolderInDocuments = options.ck3FolderInDocuments;
     controller_.setObserver(this);
@@ -38,6 +39,9 @@ void ChatWindow::draw() {
     if (actions.send && !chatview::isBlankText(view_.draft())) {
         submit();  // Enter in an empty box sends nothing (and logs nothing)
     }
+    if (actions.suggestion.has_value()) {
+        submitSuggestion(*actions.suggestion);
+    }
     if (actions.copy.has_value()) {
         copyAnswer(*actions.copy);
     }
@@ -51,6 +55,17 @@ bool ChatWindow::submit() {
         return false;  // blank, busy or not configured: the text stays in the box
     }
     view_.replaceDraft({});
+    changed_ = true;
+    return true;
+}
+
+bool ChatWindow::submitSuggestion(std::size_t index) {
+    const auto& suggestions = chatview::text::kSuggestions;
+    if (index >= suggestions.size() ||
+        controller_.onUserAsk(suggestions.at(index)) != advisor::AskOutcome::Started) {
+        return false;
+    }
+    view_.focusInput();
     changed_ = true;
     return true;
 }

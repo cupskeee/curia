@@ -9,6 +9,7 @@
 #include "chatview/answer_text.h"
 #include "chatview/text_layout.h"
 #include "chatview/view_model.h"
+#include "ui/art.h"
 #include "ui/theme.h"
 
 // Draws a chatview::ChatView with Dear ImGui over the whole window: the status line and notices at
@@ -28,13 +29,15 @@ struct ChatActions {
     bool retry = false;
     // Esc was pressed: hide the overlay (the typed text stays in the box).
     bool hide = false;
+    // A suggested question was clicked (its place in ChatView::suggestions).
+    std::optional<std::size_t> suggestion;
     // Copy was clicked on the answer of this transcript entry.
     std::optional<std::size_t> copy;
 };
 
 class ChatViewUi {
 public:
-    explicit ChatViewUi(FontSet fonts);
+    ChatViewUi(FontSet fonts, ViewArt art);
 
     ChatActions draw(const chatview::ChatView& view);
 
@@ -67,13 +70,20 @@ private:
     void drawText(const chatview::TextLayout& layout, ImVec2 origin, ImU32 color) const {
         drawText(layout, origin, color, color);
     }
-    // A notice: text in a filled, rounded box across `width`; a warning has a bar in the accent
-    // colour on its left edge (an information has none).
+    // A notice: text in a filled, rounded box across `width`; a warning has a gold bar
+    // on its left edge (an information has none).
     void drawBox(const std::string& text, float width, Rgb background, bool warning) const;
     // A small dot that slowly brightens and fades (the thinking and arriving states): the frames
     // come from the spinner timeout of core/ui_pacing.h, nothing loops.
     void drawPulse(ImVec2 centre) const;
 
+    // The gold frame around the whole window, behind the content.
+    void drawPanelFrame() const;
+    // The crown and the title; nothing in a short window, where the conversation needs the height.
+    void drawHeader(float width) const;
+    // How many of the suggested questions fit side by side (the rest are left out).
+    std::size_t suggestionsThatFit(const chatview::ChatView& view, float width) const;
+    void drawSuggestions(const chatview::ChatView& view, float width, ChatActions& actions) const;
     // The status line and the notices, each as tall as its text needs.
     void drawTop(const chatview::ChatView& view, float width);
     void drawConversation(const chatview::ChatView& view, float height, ChatActions& actions);
@@ -85,6 +95,7 @@ private:
     float bottomHeight(const chatview::ChatView& view) const;
 
     FontSet fonts_;
+    ViewArt art_;
     std::string draft_;
     // Part of the input box's ImGui id: a new number gives a fresh box (replaceDraft()).
     int inputGeneration_ = 0;
